@@ -30,22 +30,65 @@ export interface SkillCategory {
   items: string[];
 }
 
+export interface ServiceItem {
+  index: string;
+  title: string;
+  description: string;
+  deliverables: string[];
+}
+
 export const PROFILE = {
   name: "Paven S.",
   monogram: "PS.",
-  role: "Information Technology Student | Developer",
+  role: "Freelance Web Developer | Information Technology Student",
+  availability: "Available for Freelance",
   institution: "Kongu Engineering College",
   degree: "B.Tech in Information Technology",
   location: "Perundurai, Erode, India",
-  email: "pavens.25it@kongu.edu",
+  email: "pavenpaven1326@gmail.com",
+  phone: "+91 93607 37899",
+  phoneHref: "tel:+919360737899",
+  whatsappHref: "https://wa.me/919360737899",
   github: "https://github.com/paven13",
   githubHandle: "@paven13",
   linkedin: "https://www.linkedin.com/in/paven-s/",
   portfolioRepo: "https://github.com/paven13/paven13.github.io",
-  headline: "Engineering structured software for real-world problems.",
+  headline:
+    "Freelance developer building business websites, landing pages & full-stack web apps.",
   intro:
-    "Information Technology undergraduate focused on practical application development—ranging from multithreaded Java systems and relational database architectures to responsive TypeScript web interfaces.",
+    "Available for freelance projects—crafting fast, responsive business websites, portfolios, landing pages, full-stack applications, and targeted UI fixes.",
 } as const;
+
+export const SERVICES: ServiceItem[] = [
+  {
+    index: "01",
+    title: "Business Websites & Portfolios",
+    description:
+      "Custom, mobile-first websites for local businesses, clinics, studios, and personal brands—built for clarity, speed, and easy content updates.",
+    deliverables: ["Next.js / React", "Responsive Design", "SEO Metadata"],
+  },
+  {
+    index: "02",
+    title: "Landing Pages & Storefronts",
+    description:
+      "Focused product and service pages with clean editorial hierarchy, interactive filtering, and direct inquiry paths that convert visitors.",
+    deliverables: ["High-Clarity UI", "Fast Load Times", "Inquiry Flows"],
+  },
+  {
+    index: "03",
+    title: "Full-Stack Web Applications",
+    description:
+      "End-to-end web applications combining structured React and TypeScript interfaces with backend logic, REST APIs, and relational databases.",
+    deliverables: ["TypeScript & React", "APIs & Auth", "SQL / Databases"],
+  },
+  {
+    index: "04",
+    title: "UI Fixes & Frontend Polish",
+    description:
+      "Targeted layout repairs, mobile responsiveness fixes, component refactoring, and visual consistency upgrades for existing websites.",
+    deliverables: ["Bug & Layout Fixes", "Mobile Polish", "Code Cleanup"],
+  },
+];
 
 export const SKILL_CATEGORIES: SkillCategory[] = [
   {

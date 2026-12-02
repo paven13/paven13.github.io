@@ -9,28 +9,70 @@ import { CloseIcon, GitHubIcon, LinkedInIcon, MenuIcon } from "./Icons";
 const NAV_ITEMS = [
   { label: "Home", href: "/" },
   { label: "About", href: "/#about" },
+  { label: "Services", href: "/#services" },
   { label: "Projects", href: "/projects" },
   { label: "Skills", href: "/#skills" },
   { label: "Contact", href: "/#contact" },
 ] as const;
 
+const SECTION_IDS = ["about", "services", "skills", "projects", "contact"] as const;
+
 export function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string>("/");
+
+  const isProjectsRoute = pathname.startsWith("/projects");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    const updateNavState = () => {
+      setScrolled(window.scrollY > 24);
+
+      if (isProjectsRoute) {
+        setActiveHref("/projects");
+        return;
+      }
+
+      if (pathname !== "/") {
+        setActiveHref("");
+        return;
+      }
+
+      // If scrolled to the very bottom, highlight Contact
+      if (
+        window.innerHeight + window.scrollY >=
+        document.documentElement.scrollHeight - 40
+      ) {
+        if (document.getElementById("contact")) {
+          setActiveHref("/#contact");
+          return;
+        }
+      }
+
+      let current = "/";
+      for (const id of SECTION_IDS) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          current = id === "projects" ? "/projects" : `/#${id}`;
+        }
+      }
+
+      setActiveHref(current);
+    };
+
+    updateNavState();
+    window.addEventListener("scroll", updateNavState, { passive: true });
+    window.addEventListener("hashchange", updateNavState, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateNavState);
+      window.removeEventListener("hashchange", updateNavState);
+    };
+  }, [pathname, isProjectsRoute]);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
-
-  const isProjectsRoute = pathname.startsWith("/projects");
 
   return (
     <header
@@ -58,14 +100,19 @@ export function Navbar() {
         {/* Desktop navigation */}
         <nav aria-label="Primary" className="hidden items-center gap-8 md:flex">
           {NAV_ITEMS.map((item) => {
-            const active =
-              (item.href === "/" && pathname === "/") ||
-              (item.href === "/projects" && isProjectsRoute);
+            const active = isProjectsRoute
+              ? item.href === "/projects"
+              : activeHref === item.href;
 
             return (
               <Link
                 key={item.label}
                 href={item.href}
+                onClick={() => {
+                  if (pathname === "/" || item.href === "/projects") {
+                    setActiveHref(item.href);
+                  }
+                }}
                 className={`relative py-1 font-mono text-xs uppercase tracking-[0.18em] transition-colors duration-200 ${
                   active
                     ? "text-amber"
@@ -86,6 +133,12 @@ export function Navbar() {
 
         {/* External icons & mobile trigger */}
         <div className="flex items-center gap-3">
+          <Link
+            href="/#contact"
+            className="hidden border border-amber bg-amber px-3.5 py-2 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-charcoal transition-colors duration-200 hover:bg-charcoal hover:text-amber sm:inline-flex"
+          >
+            Hire Me
+          </Link>
           <a
             href={PROFILE.github}
             target="_blank"

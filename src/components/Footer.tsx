@@ -38,6 +38,12 @@ export function Footer() {
                 About
               </Link>
               <Link
+                href="/#services"
+                className="text-amber/75 transition-colors hover:text-amber"
+              >
+                Services
+              </Link>
+              <Link
                 href="/projects"
                 className="text-amber/75 transition-colors hover:text-amber"
               >

@@ -18,7 +18,7 @@ export function FeaturedProjectsSection() {
           <div className="flex flex-col justify-between gap-6 border-b border-earth/45 pb-10 lg:flex-row lg:items-end">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.22em] text-earth">
-                03 — Selected Works
+                04 — Selected Works
               </p>
               <h2 className="mt-4 font-serif text-4xl leading-[1.05] font-medium text-amber sm:text-5xl">
                 Featured Projects
