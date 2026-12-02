@@ -7,9 +7,9 @@ import {
   type ProjectCategory,
 } from "@/data/portfolio";
 
-const GITHUB_USERNAME = "pavens25it";
-const IGNORED_REPOS = new Set(["pavens25it.github.io", "web-to-fun"]);
-const CACHE_KEY = "pavens25it_github_repos_v2";
+const GITHUB_USERNAME = "paven13";
+const IGNORED_REPOS = new Set(["paven13.github.io", "web-to-fun"]);
+const CACHE_KEY = "paven13_github_repos_v2";
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 export interface PortfolioProject extends Project {

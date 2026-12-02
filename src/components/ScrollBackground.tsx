@@ -14,6 +14,7 @@ const framePath = (index: number) =>
 export function ScrollBackground() {
   const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const syncScrollRef = useRef<(() => void) | null>(null);
   const [useCssFallback, setUseCssFallback] = useState(false);
 
   useEffect(() => {
@@ -322,18 +323,23 @@ export function ScrollBackground() {
       const width = Math.max(1, Math.round(window.innerWidth * dpr));
       const height = Math.max(1, Math.round(window.innerHeight * dpr));
 
-      if (canvas.width !== width || canvas.height !== height) {
+      const sizeChanged = canvas.width !== width || canvas.height !== height;
+      if (sizeChanged) {
         canvas.width = width;
         canvas.height = height;
-        canvasWidth = width;
-        canvasHeight = height;
+      }
 
-        if (gl) {
-          gl.viewport(0, 0, width, height);
-        } else if (ctx2d) {
-          ctx2d.imageSmoothingEnabled = true;
-          ctx2d.imageSmoothingQuality = "high";
-        }
+      canvasWidth = width;
+      canvasHeight = height;
+
+      if (gl) {
+        gl.viewport(0, 0, width, height);
+      } else if (ctx2d) {
+        ctx2d.imageSmoothingEnabled = true;
+        ctx2d.imageSmoothingQuality = "high";
+      }
+
+      if (sizeChanged) {
         lastRenderedIndex = -1;
       }
 
@@ -411,12 +417,24 @@ export function ScrollBackground() {
     currentProgress = targetProgress;
     resizeCanvas();
 
+    syncScrollRef.current = onScroll;
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            onScroll();
+          })
+        : null;
+    resizeObserver?.observe(document.documentElement);
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", resizeCanvas, { passive: true });
 
     return () => {
       disposed = true;
+      syncScrollRef.current = null;
       if (rafId !== null) cancelAnimationFrame(rafId);
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", resizeCanvas);
       if (gl && glTextures) {
@@ -425,6 +443,13 @@ export function ScrollBackground() {
         });
       }
     };
+  }, []);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      syncScrollRef.current?.();
+    });
+    return () => cancelAnimationFrame(id);
   }, [pathname]);
 
   return (

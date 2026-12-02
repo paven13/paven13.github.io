@@ -431,7 +431,7 @@ export function ProjectVisual({
             fontSize="11"
             letterSpacing="2"
           >
-            GITHUB.COM / PAVENS25IT
+            GITHUB.COM / PAVEN13
           </text>
 
           <text

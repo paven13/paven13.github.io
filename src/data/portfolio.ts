@@ -38,10 +38,10 @@ export const PROFILE = {
   degree: "B.Tech in Information Technology",
   location: "Perundurai, Erode, India",
   email: "pavens.25it@kongu.edu",
-  github: "https://github.com/pavens25it",
-  githubHandle: "@pavens25it",
-  linkedin: "https://www.linkedin.com/in/paven-s-20a1b83b7/",
-  portfolioRepo: "https://github.com/pavens25it/pavens25it.github.io",
+  github: "https://github.com/paven13",
+  githubHandle: "@paven13",
+  linkedin: "https://www.linkedin.com/in/paven-s/",
+  portfolioRepo: "https://github.com/paven13/paven13.github.io",
   headline: "Engineering structured software for real-world problems.",
   intro:
     "Information Technology undergraduate focused on practical application development—ranging from multithreaded Java systems and relational database architectures to responsive TypeScript web interfaces.",
@@ -113,103 +113,9 @@ export const SKILL_CATEGORIES: SkillCategory[] = [
 
 export const PROJECTS: Project[] = [
   {
-    slug: "kec-placement-eligibility-system",
-    index: "01",
-    repoName: "JavaTeamProject",
-    title: "KEC Placement & Campus Recruitment Eligibility System",
-    subtitle: "Distributed Java Placement Analytics Engine on OCI",
-    category: "Backend & Systems",
-    year: "2026",
-    featured: true,
-    shortDescription:
-      "Application-host Java analytics engine for screening 500+ placement candidates with multithreaded evaluation, CSV sanitization, and remote JDBC persistence.",
-    overview:
-      "Built as the Application Host (Student 1 / OCI VM 1) in a two-node distributed architecture on Oracle Cloud Infrastructure. The Java engine handles candidate screening, recruitment-category weighting, multithreaded batch evaluation, CSV import and sanitization, and company shortlist exports while communicating remotely with a separate database host over JDBC.",
-    problemStatement:
-      "Campus recruitment drives involve screening hundreds of student records against distinct company categories, active backlog limits, critical subject cutoffs, and strict roll-number formatting—making manual spreadsheet filtering error-prone and slow to audit.",
-    solution:
-      "Designed a modular Maven-built Java 17 analytics engine cleanly decoupled from database administration. Connection details load from Linux environment variables (with property-file fallback), supporting both MySQL and PostgreSQL drivers, offline fallback modes, and an interactive 13-option console workflow.",
-    keyFeatures: [
-      "Multithreaded candidate evaluation benchmarked across 500+ student records.",
-      "Active backlog gating (> 2 marked non-eligible), critical subject cutoffs, and recruitment category weighting.",
-      "Structured roll-number validation and string processing using regex, substring, indexOf, and String.format.",
-      "CSV import, data sanitization, and formatted company shortlist export.",
-      "Dual JDBC driver support (MySQL Connector/J & PostgreSQL) configured via OCI environment variables.",
-      "29 automated JUnit 5 tests verifying evaluation logic, multithreading, validation, and offline fallback.",
-    ],
-    technologies: [
-      "Java 17",
-      "Apache Maven",
-      "MySQL JDBC",
-      "PostgreSQL JDBC",
-      "JUnit 5",
-      "Oracle Cloud (OCI)",
-      "Linux",
-    ],
-    developmentProcess: [
-      "Defined clear separation of concerns between OCI VM 1 (Application Host) and OCI VM 2 (Database Host).",
-      "Implemented candidate parsing, eligibility rule evaluation, and multithreaded execution pipelines in Java 17.",
-      "Configured externalized environment variable connectivity for secure remote JDBC access.",
-      "Verified core modules with 29 JUnit 5 tests and packaged a standalone executable fat JAR via Maven.",
-    ],
-    visualCaption:
-      "Architectural topology: OCI VM 1 Java analytics engine connected over JDBC to remote database host VM 2.",
-    githubUrl: "https://github.com/pavens25it/JavaTeamProject",
-    liveDemoUrl: null,
-    deploymentNote: "Packaged as an executable Maven fat JAR for OCI Linux VM / CLI execution.",
-    primaryLanguage: "Java",
-  },
-  {
-    slug: "kec-r2024-student-evaluation-system",
-    index: "02",
-    repoName: "KEC-R2024-Student-Evaluation-System",
-    title: "KEC R2024 Student Evaluation System",
-    subtitle: "Continuous Academic Assessment & SGPA Engine in Java + MySQL",
-    category: "Backend & Systems",
-    year: "2026",
-    featured: true,
-    shortDescription:
-      "Console-based Java 21 & MySQL JDBC system implementing Kongu Engineering College Regulation 2024 attendance gating, weighted assessments, and SGPA mark sheets.",
-    overview:
-      "A relational, menu-driven Java JDBC application tailored to Kongu Engineering College (Autonomous) Regulation 2024 academic rules. It manages student records, course structures, incremental assessment phases, attendance eligibility, and institutional semester mark-sheet generation.",
-    problemStatement:
-      "Academic evaluation under R2024 combines distinct Theory (40/60), Practical (60/40), and Embedded (50/50) weightings alongside 75% attendance gating, medical condonation ranges (65%–74.9%), and multi-phase CIA/ESE mark entries that must never overwrite earlier assessments.",
-    solution:
-      "Engineered a clean DAO-layered Java architecture (StudentDAO, AcademicDAO, DBConnection) backed by a normalized MySQL 8.0 schema (kec_schema.sql) with foreign keys, check constraints, PreparedStatement queries, and externalized db.properties configuration.",
-    keyFeatures: [
-      "Full CRUD management for Students and Courses across Theory, Practical, and Embedded structures.",
-      "Attendance gating enforcing 75% eligibility, 65%–74.9% condonation workflow, and <65% SA barring.",
-      "Three-phase incremental assessment entry (CIA 1 & 2, assignments/quizzes/labs, ESE/AB) preserving prior marks atomically.",
-      "Weighted R2024 grading engine computing letter grades (O, A+, A, B+, B, RA, SA, AB), grade points, and SGPA.",
-      "90-column ASCII institutional Semester Mark Sheets, defaulter reports, and PENDING status handling.",
-      "One-click Windows Batch utilities (compile.bat, run.bat, test.bat, view_db.bat) and seeded test data.",
-    ],
-    technologies: [
-      "Java 21",
-      "MySQL 8.0",
-      "JDBC (Connector/J)",
-      "SQL",
-      "Windows Batch",
-    ],
-    developmentProcess: [
-      "Modeled the Regulation 2024 relational schema in kec_schema.sql with foreign keys and integrity constraints.",
-      "Built isolated DAO classes using PreparedStatement and externalized db.properties credentials.",
-      "Implemented phased assessment entry, weighted course rules, and ASCII tabular reporting.",
-      "Added automated seeding scripts, TestRunner verification, flowcharts, and a repository demo video.",
-    ],
-    visualCaption:
-      "Evaluation matrix: R2024 weighted CIA/ESE split across Theory, Practical, and Embedded courses backed by MySQL.",
-    githubUrl:
-      "https://github.com/pavens25it/KEC-R2024-Student-Evaluation-System",
-    liveDemoUrl: null,
-    deploymentNote:
-      "Console JDBC application with local MySQL setup and an included walkthrough video inside the repository.",
-    primaryLanguage: "Java",
-  },
-  {
     slug: "ap-dental-care-demo",
-    index: "03",
-    repoName: "ap-dental-care-demo",
+    index: "01",
+    repoName: "ap-dental-clinic",
     title: "AP Dental Care",
     subtitle: "Config-Driven Dental Clinic Website in Next.js & TypeScript",
     category: "Frontend & Web",
@@ -246,15 +152,15 @@ export const PROJECTS: Project[] = [
     ],
     visualCaption:
       "Component architecture: Centralized clinicData configuration driving nine modular Next.js clinic sections.",
-    githubUrl: "https://github.com/pavens25it/ap-dental-care-demo",
+    githubUrl: "https://github.com/paven13/ap-dental-clinic",
     liveDemoUrl: "https://ap-dental-care-demo.vercel.app",
     deploymentNote: "Live deployment hosted on Vercel.",
     primaryLanguage: "TypeScript",
   },
   {
     slug: "pawfect-pet-shop-demo",
-    index: "04",
-    repoName: "demoPET",
+    index: "02",
+    repoName: "demo-petshop",
     title: "Pawfect — Pet Shop Storefront",
     subtitle: "Modular Retail Web Interface Built with React, TypeScript & Vite",
     category: "Frontend & Web",
@@ -291,7 +197,7 @@ export const PROJECTS: Project[] = [
     ],
     visualCaption:
       "Storefront structure: Category state filtering connected across modular Vite + React retail components.",
-    githubUrl: "https://github.com/pavens25it/demoPET",
+    githubUrl: "https://github.com/paven13/demo-petshop",
     liveDemoUrl: null,
     deploymentNote: "Source repository built with Vite (npm run dev / npm run build).",
     primaryLanguage: "TypeScript",

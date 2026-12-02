@@ -119,7 +119,7 @@ export default function HomePage() {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1.5 font-mono text-xs text-amber transition-opacity hover:opacity-80"
                       >
-                        <span>github.com/pavens25it</span>
+                        <span>github.com/paven13</span>
                         <ArrowUpRightIcon className="h-3.5 w-3.5" />
                       </a>
                     </dd>
@@ -334,7 +334,7 @@ export default function HomePage() {
                       className="mt-1.5 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-amber/90 transition-colors hover:text-amber"
                     >
                       <GitHubIcon className="h-4 w-4" />
-                      <span>github.com/pavens25it</span>
+                      <span>github.com/paven13</span>
                       <ArrowUpRightIcon className="h-3.5 w-3.5" />
                     </a>
                   </div>
@@ -350,7 +350,7 @@ export default function HomePage() {
                       className="mt-1.5 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-amber/90 transition-colors hover:text-amber"
                     >
                       <LinkedInIcon className="h-4 w-4" />
-                      <span>linkedin.com/in/paven-s-20a1b83b7</span>
+                      <span>linkedin.com/in/paven-s</span>
                       <ArrowUpRightIcon className="h-3.5 w-3.5" />
                     </a>
                   </div>
