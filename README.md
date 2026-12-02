@@ -1,6 +1,6 @@
 # Paven S. — Developer Portfolio
 
-Editorial developer portfolio built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**, statically exported and deployed to GitHub Pages at `https://pavens25it.github.io`.
+Editorial developer portfolio built with **Next.js (App Router)**, **TypeScript**, and **Tailwind CSS**, statically exported and deployed to GitHub Pages at `https://paven13.github.io`.
 
 ## Palette
 
@@ -25,7 +25,7 @@ npm run dev
 ## Static Export
 
 ```bash
-npm run build
+npm run export:pages
 ```
 
-Static files are generated in `out/` and deployed automatically via `.github/workflows/deploy.yml`.
+Static files are built into `out/` and synced to the repository root via `scripts/sync-pages.mjs` for GitHub Pages deployment.
