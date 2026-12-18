@@ -9,3 +9,11 @@ const works=[
 ];
 const order=['Urge-Breaker','Life-Quest','campus-shield','ap-dental-clinic','demo-petshop','for-salon'];
 works.sort((a,b)=>(order.indexOf(a[1])<0?99:order.indexOf(a[1]))-(order.indexOf(b[1])<0?99:order.indexOf(b[1])));
+const mockups={
+ 'Urge-Breaker':{mode:'phone',img:'assets/projects/urge-breaker.svg',alt:'Urge Breaker Android application preview placeholder'},
+ 'Life-Quest':{mode:'desktop',img:'assets/projects/life-quest.svg',label:'life-quest',alt:'Life Quest desktop productivity dashboard preview placeholder'},
+ 'campus-shield':{mode:'desktop',img:'assets/projects/campus-shield.svg',label:'campus-shield',alt:'CampusShield emergency reporting interface preview placeholder'},
+ 'ap-dental-clinic':{mode:'dual',img:'assets/projects/ap-dental-desktop.svg',mobileImg:'assets/projects/ap-dental-mobile.svg',label:'ap-dental-clinic',alt:'AP Dental Care desktop website preview placeholder',mobileAlt:'AP Dental Care mobile website preview placeholder'},
+ 'demo-petshop':{mode:'desktop',img:'assets/projects/pawfect.svg',label:'pawfect',alt:'Pawfect e-commerce storefront preview placeholder'},
+ 'for-salon':{mode:'desktop',img:'assets/projects/shyn-signature.svg',label:'shyn-signature',alt:'SHYN Signature salon website preview placeholder'}
+};

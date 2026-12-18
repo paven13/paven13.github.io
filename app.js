@@ -107,9 +107,15 @@ const details=[
 ['Pawfect brings a neighbourhood pet shop’s products and services into a single storefront.','Visitors can filter the catalogue by category, explore services and read customer testimonials without leaving the page.','React · TypeScript · Vite'],
 ['SHYN Signature introduces an Erode salon to potential clients on a single page.','Visitors can explore the salon’s services and find its contact and location details from their phone before visiting.','HTML']
 ];
+function renderMockup(i){
+ const repo=works[i][1],m=mockups[repo];
+ if(m.mode==='phone')return `<div class="mockup mockup-phone"><div class="device-phone"><div class="phone-speaker" aria-hidden="true"></div><img src="${m.img}" alt="${m.alt}" draggable="false"></div></div>`;
+ if(m.mode==='dual')return `<div class="mockup mockup-dual"><div class="device-desktop"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${m.label}</span></div><div class="browser-screen"><img src="${m.img}" alt="${m.alt}" draggable="false"></div></div><div class="device-phone overlap"><div class="phone-speaker" aria-hidden="true"></div><img src="${m.mobileImg}" alt="${m.mobileAlt}" draggable="false"></div></div>`;
+ return `<div class="mockup mockup-desktop"><div class="device-desktop"><div class="browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>${m.label}</span></div><div class="browser-screen"><img src="${m.img}" alt="${m.alt}" draggable="false"></div></div></div>`;
+}
 function openWork(i){
  const [name,repo,type,summary,demo,priv]=works[i];
- modal.innerHTML=`<button autofocus>Close ×</button><small>${num(i+1)}　/　${type}</small><div class="case"><div class="visual ${logos[i]?"mark":""}">${posters[i].querySelector('svg').outerHTML}</div><article><h2>${name}</h2><p>${details[i][0]}</p><h3>How it works</h3><p>${details[i][1]}</p><small>${details[i][2]}</small><br>${priv?'<small>Private repository</small>':'<a class="pill" href="https://github.com/paven13/'+repo+'" target="_blank" rel="noopener">View repository →</a>'} ${demo?'<a class="pill" href="'+demo+'" target="_blank" rel="noopener">Live site →</a>':''}</article></div>`;
+ modal.innerHTML=`<button autofocus>Close ×</button><small>${num(i+1)}　/　${type}</small><div class="case"><div class="visual" data-tone="${i%2}">${renderMockup(i)}</div><article><h2>${name}</h2><p>${details[i][0]}</p><h3>How it works</h3><p>${details[i][1]}</p><small>${details[i][2]}</small><br>${priv?'<small>Private repository</small>':'<a class="pill" href="https://github.com/paven13/'+repo+'" target="_blank" rel="noopener">View repository →</a>'} ${demo?'<a class="pill" href="'+demo+'" target="_blank" rel="noopener">Live site →</a>':''}</article></div>`;
  modal.querySelector('button').onclick=()=>modal.close();smooth?.stop();modal.showModal();modal.scrollTop=0
 }
 modal.onclose=()=>smooth?.start();const sections=all('header,section');
@@ -138,20 +144,18 @@ all('.paper,.pencil').forEach(el=>{
 if(!reduced){
 
 }
-const motifs=[
-'M0 -70 C80 -70 80 70 0 70 C-80 70 -80 -70 0 -70Z',
-'M0 -80 L18 -22 L74 0 L18 22 L0 80 L-18 22 L-74 0 L-18 -22Z',
-'M0 -75 L64 -50 Q70 34 0 79 Q-70 34 -64 -50Z',
-'M0 -55C-65 -90 -85 -42 -62 1C-51 24 -56 76 -33 76C-15 76 -18 24 0 24S15 76 33 76C56 76 51 24 62 1C85 -42 65 -90 0 -55Z',
-'M-56 29Q0 -69 56 29Q79 78 20 64Q0 56 -20 64Q-79 78 -56 29 M-21 -22a16 26 0 1 0 -.1 0 M21 -22a16 26 0 1 0 -.1 0 M58 8a14 22 0 1 0 -.1 0 M-58 8a14 22 0 1 0 -.1 0',
-'M-66 64 C-102 -32 88 34 56 -72 C-82 -62 78 58 -66 64Z'];
 const track=$('.track'),work=$('#work');
 works.forEach(([title,,type],i)=>{
  const btn=document.createElement('button');btn.className='poster';
- const ink=logos[i]||Array.from({length:19},(_,j)=>'<path transform="rotate('+((j-18)*(i===0?5:1.7))+') scale('+(.33+.038*j)+')" d="'+motifs[i]+'"/>').join('');
- if(logos[i])btn.classList.add("branded");
- btn.innerHTML=`<div class="print"><svg viewBox="-120 -100 240 200" aria-hidden="true">${ink}</svg><strong>${title}</strong><small>${type}</small></div><div class="caption">${num(i+1)}　 ${title}　→<div>${details[i][0]}</div></div>`;
- btn.onclick=()=>openWork(i);track.append(btn)
+ btn.innerHTML=`<div class="print">${renderMockup(i)}<small>${type}</small></div><div class="caption">${num(i+1)}　 ${title}　→<div>${details[i][0]}</div></div>`;
+ const print=btn.querySelector('.print');
+ btn.onpointermove=e=>{
+  if(reduced||e.pointerType==='touch')return;
+  const r=print.getBoundingClientRect(),rx=((e.clientY-r.top)/r.height-.5)*-7,ry=((e.clientX-r.left)/r.width-.5)*8;
+  print.style.transform=`perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+ };
+ btn.onpointerleave=()=>print.style.transform='';
+ btn.onclick=()=>openWork(i);track.append(btn);
 });
 let index=0;
 const posters=all('.poster');
@@ -162,7 +166,7 @@ function jump(i){
 all('.controls button').forEach((b,i)=>b.onclick=()=>jump(index+(i?1:-1)));
 function updateGallery(u){
  index=Math.round(u*5);$('.controls output').value=num(index+1)+' / 06';
- posters.forEach((b,i)=>b.tabIndex=i===index?0:-1)
+ posters.forEach((b,i)=>{b.tabIndex=i===index?0:-1;b.classList.toggle('active',i===index)})
 }
 gsap.to(track,{x:()=>-posters[5].offsetLeft+posters[0].offsetLeft,ease:'none',scrollTrigger:{trigger:work,start:'top top',end:()=>'+='+(work.offsetHeight-$('.gallery').offsetHeight),scrub:true,invalidateOnRefresh:true,onUpdate:s=>updateGallery(s.progress)}});
 updateGallery(0);
@@ -171,24 +175,97 @@ work.addEventListener('touchstart',e=>touch=e.touches[0].clientX,{passive:true})
 work.addEventListener('touchend',e=>{const dx=touch-e.changedTouches[0].clientX;if(Math.abs(dx)>55)jump(index+Math.sign(dx))});
 work.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(index+(e.key==='ArrowRight'?1:-1))}};
 //INSERT
-const studio=$('#services'),servicesGrid=$('.services-grid');
+const studio=$('#services'),envelope=$('#envelope'),envSheets=$('#envSheets'),envFlap=$('#envFlap'),waxSeal=$('#waxSeal'),envHint=$('#envHint'),envToggle=$('#envToggle');
+let envOpen=false,envTl;
+const fan=[{x:-182,y:-154,r:-14},{x:-62,y:-190,r:-5},{x:62,y:-190,r:5},{x:182,y:-154,r:14}];
 function openStudio(i){
  const [name,desc,items,,art]=services[i];
  modal.classList.add('detail');
- modal.innerHTML='<button autofocus>Close ×</button><div class="sheet"><div class="detail-art"><svg viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg></div><article><h2>'+name+'</h2><p>'+desc+'</p><ul>'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul><a class="talk" href="#contact">Let’s talk →</a></article></div>';
+ modal.innerHTML='<button autofocus>Close ×</button><div class="sheet"><div class="detail-art"><svg viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg></div><article><small>'+num(i+1)+'　/　Service</small><h2>'+name+'</h2><p>'+desc+'</p><ul>'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul><a class="talk" href="#contact">Let’s talk →</a></article></div>';
  modal.querySelector('button').onclick=()=>modal.close();
  modal.querySelector('a').onclick=e=>{e.preventDefault();modal.close();smooth?.start();$('nav a[href="#contact"]').click()};
  modal.addEventListener('close',()=>modal.classList.remove('detail'),{once:true});
  smooth?.stop();modal.showModal();modal.scrollTop=0;
  if(!reduced)gsap.from('.sheet>*',{opacity:0,y:35,duration:.45,stagger:.07})
 }
-services.forEach(([name,desc,,,art],i)=>{
- const b=document.createElement('button');b.className='svc';
- b.innerHTML='<div class="svc-art"><svg viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg></div><strong>'+name+'</strong><p>'+desc+'</p>';
- b.onclick=()=>openStudio(i);servicesGrid.append(b);
+services.forEach(([name,desc,items,,art],i)=>{
+ const b=document.createElement('button');b.className='sheet-card';b.style.setProperty('--i',i);
+ b.innerHTML=`<div class="sheet-inner"><div><div class="sheet-top"><small>${num(i+1)}</small><div class="sheet-art"><svg viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg></div></div><strong>${name}</strong><p>${desc}</p><ul class="sheet-list">${items.slice(0,2).map(s=>`<li>${s}</li>`).join('')}</ul></div><div class="sheet-more">Open sheet →</div></div>`;
+ b.onclick=e=>{e.stopPropagation();openStudio(i)};
+ envSheets.append(b);
 });
+const sheets=all('.sheet-card');
+function spotlight(i){
+ sheets.forEach((el,k)=>el.classList.toggle('spotlight',k===i));
+}
+function openEnvelope(choice){
+ if(envOpen){
+  if(choice!=null){spotlight(choice);openStudio(choice)}
+  return;
+ }
+ envOpen=true;
+ envelope.dataset.open='true';
+ envHint.style.opacity='0';
+ envToggle.hidden=false;
+ envToggle.setAttribute('aria-expanded','true');
+ waxSeal.setAttribute('aria-expanded','true');
+ waxSeal.tabIndex=-1;
+ const d=t=>reduced?0:t;
+ const mobile=innerWidth<=760;
+ const s=Math.min(1,(envelope.clientWidth||460)/460);
+ envTl?.kill();
+ envTl=gsap.timeline({
+  onComplete:()=>{
+   smooth?.resize();ScrollTrigger.refresh();
+   if(choice!=null){spotlight(choice);setTimeout(()=>openStudio(choice),reduced?0:120)}
+  }
+ });
+ envTl.to(waxSeal,{y:-18,scale:1.14,rotation:-24,opacity:0,duration:d(.24),ease:'power2.in'})
+  .set(waxSeal,{pointerEvents:'none'})
+  .to(envFlap,{transformPerspective:1400,rotateX:172,opacity:mobile?0:1,duration:d(.42),ease:'power2.inOut',onUpdate(){if(this.progress()>.46)envFlap.style.zIndex='0'}},d(.12));
+ if(mobile){
+  gsap.set(sheets,{x:0,rotation:0,scale:1,clearProps:'transform'});
+  envTl.fromTo(sheets,{opacity:0,y:22},{opacity:1,y:0,duration:d(.38),stagger:d(.06),ease:'power3.out'},d(.36));
+ }else{
+  envTl.fromTo(sheets,{x:0,y:24,rotation:0,scale:.82*s,opacity:0},{y:-135*s,scale:.92*s,opacity:1,duration:d(.34),stagger:d(.04),ease:'power3.out'},d(.36))
+   .set(envSheets,{zIndex:5})
+   .to(sheets,{x:i=>fan[i].x*s,y:i=>fan[i].y*s,rotation:i=>fan[i].r,scale:s,duration:d(.44),stagger:d(.035),ease:'power3.out'});
+ }
+}
+function closeEnvelope(){
+ if(!envOpen)return;
+ envOpen=false;
+ const d=t=>reduced?0:t;
+ const mobile=innerWidth<=760;
+ const s=Math.min(1,(envelope.clientWidth||460)/460);
+ sheets.forEach(el=>el.classList.remove('spotlight'));
+ envTl?.kill();
+ envTl=gsap.timeline({
+  onComplete:()=>{
+   envelope.dataset.open='false';
+   envHint.style.opacity='1';
+   envToggle.hidden=true;
+   envToggle.setAttribute('aria-expanded','false');
+   waxSeal.setAttribute('aria-expanded','false');
+   waxSeal.tabIndex=0;
+   smooth?.resize();ScrollTrigger.refresh();
+  }
+ });
+ if(mobile){
+  envTl.to(sheets,{opacity:0,y:16,duration:d(.22),stagger:d(.03),ease:'power2.in'});
+ }else{
+  envTl.to(sheets,{x:0,y:-125*s,rotation:0,scale:.9*s,duration:d(.28),stagger:d(.03),ease:'power2.inOut'})
+   .set(envSheets,{zIndex:2})
+   .to(sheets,{y:24,scale:.82*s,opacity:0,duration:d(.24),ease:'power2.in'});
+ }
+ envTl.to(envFlap,{transformPerspective:1400,rotateX:0,opacity:1,duration:d(.38),ease:'power2.inOut',onUpdate(){if(this.progress()>.46)envFlap.style.zIndex='6'}},mobile?d(.14):d(.34))
+  .set(waxSeal,{pointerEvents:'auto'})
+  .to(waxSeal,{y:0,scale:1,rotation:0,opacity:1,duration:d(.26),ease:'power2.out'},mobile?d(.36):d(.56));
+}
+envelope.onclick=()=>{if(!envOpen)openEnvelope();else closeEnvelope()};
+envToggle.onclick=e=>{e.stopPropagation();closeEnvelope()};
 function reveal(section){
- const els=section.querySelectorAll(({about:'.desk>*,article>p,h2>div',work:'.gallery>h2,.controls',services:'.services-head small,.services-head h2,.svc,.services-foot',skills:'.kit,.folder',education:'article,.hanger',contact:'h2,.business'})[section.id]);
+ const els=section.querySelectorAll(({about:'.desk>*,article>p,h2>div',work:'.gallery>h2,.controls',services:'.env-copy>*,#envelope',skills:'.kit,.folder',education:'article,.hanger',contact:'h2,.business'})[section.id]);
  if(!els.length)return;
  gsap.fromTo(els,{opacity:0,y:32},{opacity:1,y:0,stagger:.065,duration:.62,ease:'power3.out',overwrite:'auto',clearProps:'opacity,transform'});
 }
@@ -202,14 +279,25 @@ if(!reduced){
  });
 }
 function locate(){
- let s=sections.filter(x=>x.getBoundingClientRect().top<=innerHeight*.5).pop()||header;
- nav.classList.toggle('studio',s===studio);
+ nav.classList.remove('studio');
 }
+function syncEnvelope(){
+ if(!envOpen)return;
+ const mobile=innerWidth<=760;
+ if(mobile){gsap.set(envFlap,{opacity:0});gsap.set(sheets,{x:0,y:0,rotation:0,scale:1,opacity:1})}
+ else{
+  gsap.set(envFlap,{opacity:1});
+  const s=Math.min(1,(envelope.clientWidth||460)/460);
+  gsap.set(envSheets,{zIndex:5});
+  sheets.forEach((el,i)=>gsap.set(el,{x:fan[i].x*s,y:fan[i].y*s,rotation:fan[i].r,scale:s,opacity:1}));
+ }
+}
+addEventListener('resize',syncEnvelope);
 function navigate(dest,choice){
  const y=Math.max(0,dest.offsetTop-(dest===studio||dest===header||dest===work?0:66));
- if(reduced||!smooth){scrollTo({top:y,behavior:reduced?'auto':'smooth'});if(choice!=null)openStudio(choice);return}
+ if(reduced||!smooth){scrollTo({top:y,behavior:reduced?'auto':'smooth'});if(choice!=null)openEnvelope(choice);return}
  smooth.resize();
- smooth.scrollTo(y,{duration:1,onComplete:()=>{if(choice!=null)openStudio(choice)}});
+ smooth.scrollTo(y,{duration:1,onComplete:()=>{if(choice!=null)openEnvelope(choice)}});
 }
 locate();addEventListener('scroll',locate,{passive:true});addEventListener('resize',locate);
 document.fonts.ready.then(()=>ScrollTrigger.refresh());
