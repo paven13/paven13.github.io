@@ -303,11 +303,8 @@ const mm=gsap.matchMedia();
 if(!reduced){
  mm.add({desk:'(min-width:761px)',mob:'(max-width:760px)'},ctx=>{
   const isMob=ctx.conditions.mob,blurPx=isMob?2:4,ease='power3.out';
-  // Hero multi-plane parallax + layered page slide
+  // Hero layered page slide (preserves initial visibility and intro transforms)
   gsap.to(header,{y:()=>Math.max(108,header.offsetHeight*.135),ease:'power1.in',scrollTrigger:{trigger:header,start:'top top',end:'bottom top',scrub:true,invalidateOnRefresh:true}});
-  gsap.to('header h1',{y:()=>-Math.min(34,header.offsetHeight*.045),opacity:.55,ease:'none',scrollTrigger:{trigger:header,start:'top top',end:'bottom top',scrub:true,invalidateOnRefresh:true}});
-  gsap.to('header .scene',{y:()=>Math.min(24,header.offsetHeight*.03),ease:'none',scrollTrigger:{trigger:header,start:'top top',end:'bottom top',scrub:true,invalidateOnRefresh:true}});
-  gsap.to('header .role, header .avail',{y:-16,opacity:.35,ease:'none',scrollTrigger:{trigger:header,start:'top top',end:'bottom top',scrub:true,invalidateOnRefresh:true}});
 
   // Skills -> Education layered page overlap parallax
   const skills=$('#skills');
