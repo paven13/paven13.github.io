@@ -281,3 +281,229 @@ dialog.detail>button{background:var(--k);color:var(--s);border-radius:24px;paddi
   .print { aspect-ratio: 2.2; }
   .gallery h2 { font-size: clamp(28px, 7svh, 42px); margin: 4px 0 12px; }
 }
+
+/* Multi-page Transitions, Dark Nav & New Contact Section */
+.page-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #080808;
+  pointer-events: none;
+  transform: translateY(100%);
+  will-change: transform;
+}
+html.curtain-enter .page-curtain {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+body.is-transitioning {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-curtain { display: none !important; }
+}
+
+body:not([data-page="home"]) main { padding-top: 0; }
+body[data-page="projects"] main,
+body[data-page="skills"] main { background: #080808; }
+body[data-page="services"] main { background: var(--s); }
+body[data-page="services"] #services { border-bottom: 0; }
+body[data-page="skills"] #skills { margin-top: 0; margin-bottom: 0; border-radius: 0; min-height: 100svh; }
+
+body[data-theme="dark"] { background: #080808; color: #edeae6; }
+body[data-theme="dark"] nav { color: #edeae6; }
+body[data-theme="dark"] nav.scrolled,
+body[data-theme="dark"] nav.expanded { background: rgba(8, 8, 8, .92); box-shadow: 0 1px rgba(255, 246, 233, .12); }
+body[data-theme="dark"] nav .pill { background: #fff6e9; color: #080808; }
+body[data-theme="dark"] nav .pill:hover { background: var(--r); color: #fff; }
+body[data-theme="dark"] nav.expanded div { background: #080808; color: #edeae6; box-shadow: 0 20px 32px rgba(0, 0, 0, .55); }
+body[data-theme="dark"] nav #linkedin rect { fill: #edeae6; }
+body[data-theme="dark"] nav #linkedin path,
+body[data-theme="dark"] nav #linkedin circle { fill: #080808; }
+body[data-theme="dark"] #menu { color: #edeae6; }
+
+/* Redesigned Let's Talk Section */
+#contact {
+  background: #080808;
+  color: #FFF6E9;
+  min-height: 100svh;
+  padding: clamp(92px, 12vh, 140px) 5vw 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  overflow: hidden;
+  position: relative;
+}
+.contact-center {
+  width: 100%;
+  max-width: 1120px;
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.contact-head {
+  position: relative;
+  display: inline-block;
+  margin: 0 auto;
+}
+#contact h2 {
+  font: 400 clamp(54px, 13.8vw, 220px)/.94 B;
+  letter-spacing: -.06em;
+  color: #FFF6E9;
+  margin: 0;
+}
+#contact h2 i { font-style: italic; }
+#contact h2 .dot { color: var(--r); }
+.contact-sig {
+  display: block;
+  width: clamp(132px, 14vw, 220px);
+  height: auto;
+  margin: clamp(-6px, -.8vw, -14px) 0 clamp(22px, 3.6vh, 42px) auto;
+  transform: translateX(8%) rotate(-7deg);
+  color: var(--r);
+  overflow: visible;
+}
+.contact-sig path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(10px, 1.8vh, 18px);
+  margin-top: clamp(6px, 1.5vh, 18px);
+}
+.contact-email-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.contact-email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .35em;
+  font: 400 clamp(17px, 2vw, 30px)/1.3 M;
+  color: #FFF6E9;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+.contact-email::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1.5px;
+  background: var(--r);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+}
+.contact-email:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.contact-copy {
+  font: 600 11px/1 monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #a7a4a0;
+  border: 1px solid rgba(255, 255, 255, .18);
+  border-radius: 999px;
+  padding: 8px 13px;
+  min-height: 36px;
+  transition: color .25s, border-color .25s;
+}
+.contact-copy:is(:hover, :focus-visible) {
+  color: #FFF6E9;
+  border-color: var(--r);
+}
+.contact-phone {
+  font: 400 clamp(15px, 1.45vw, 21px)/1.4 M;
+  color: #c7c4c0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  transition: color .25s;
+}
+.contact-phone:is(:hover, :focus-visible) { color: var(--r); }
+.contact-social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(20px, 2.8vw, 34px);
+  margin-top: 6px;
+}
+.contact-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #edeae6;
+  transition: color .25s, transform .25s;
+}
+.contact-social a:is(:hover, :focus-visible) {
+  color: var(--r);
+  transform: translateY(-3px);
+}
+.contact-social svg {
+  width: 23px;
+  height: 23px;
+  fill: currentColor;
+}
+.contact-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: clamp(24px, 4vh, 44px) 0 clamp(10px, 2vh, 18px);
+  font: 12px/1.4 monospace;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #c7c4c0;
+}
+.contact-bar a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+}
+.contact-bar .founder-nivov {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+}
+.contact-bar .founder-nivov a {
+  color: #FFF6E9;
+}
+.contact-giant {
+  width: 100%;
+  font: 400 clamp(76px, 23.5vw, 380px)/.76 B;
+  letter-spacing: -.085em;
+  color: #303030;
+  user-select: none;
+  pointer-events: none;
+  margin: 0 0 -.13em;
+  transform: scaleX(.95);
+  white-space: nowrap;
+}
+.contact-giant span { color: var(--r); }
+
+@media (max-width: 768px) {
+  #contact { padding: 84px 6vw 0; }
+  .contact-sig { width: clamp(120px, 34vw, 175px); transform: translateX(0) rotate(-6deg); }
+  .contact-bar { flex-wrap: wrap; justify-content: space-between; font-size: 11px; }
+  .contact-giant { font-size: 23vw; }
+}
