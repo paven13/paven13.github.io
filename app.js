@@ -170,6 +170,7 @@ function updateGallery(u){
   b.tabIndex=i===index?0:-1;b.classList.toggle('active',i===index);
   if(!reduced){
    const d=gsap.utils.clamp(-1,1,u*5-i);
+   b.style.translate='0 '+(Math.abs(d)*28)+'px';b.style.rotate=(-d*3)+'deg';
    b.querySelectorAll('img').forEach(img=>{img.style.transform=`translate3d(${(d*-8).toFixed(2)}px,0,0) scale(1.05)`});
   }
  });
@@ -299,112 +300,82 @@ function splitWords(el){
  walk(el);
  return [...el.querySelectorAll('.w-word')];
 }
-const mm=gsap.matchMedia();
+// Scroll owns only the outer layers. Drag, tilt and flip retain their transforms.
 if(!reduced){
- mm.add({desk:'(min-width:761px)',mob:'(max-width:760px)'},ctx=>{
-  const isMob=ctx.conditions.mob,blurPx=isMob?2:4,ease='power3.out';
-  // Hero layered page slide (preserves initial visibility and intro transforms)
-  gsap.to(header,{y:()=>Math.max(108,header.offsetHeight*.135),ease:'power1.in',scrollTrigger:{trigger:header,start:'top top',end:'bottom top',scrub:true,invalidateOnRefresh:true}});
-
-  // Skills -> Education layered page overlap parallax
-  const skills=$('#skills');
-  gsap.to(skills,{y:()=>Math.max(98,skills.offsetHeight*.12),ease:'power1.in',scrollTrigger:{trigger:skills,start:()=>skills.offsetHeight>=innerHeight?'bottom bottom':'top top',end:'bottom top',scrub:true,invalidateOnRefresh:true}});
-
-  // Subtle decorative parallax per section
-  gsap.to('#about .book',{y:-18,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:true}});
-  gsap.to('#about .cup',{y:-26,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:true}});
-  gsap.to('#about .calling',{y:-14,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:true}});
-  gsap.to('#services .env-stage',{y:isMob?-8:-18,ease:'none',scrollTrigger:{trigger:studio,start:'top bottom',end:'bottom top',scrub:true}});
-  gsap.to('#skills .kit svg',{y:-12,ease:'none',scrollTrigger:{trigger:skills,start:'top bottom',end:'bottom top',scrub:true}});
-  gsap.to('#education article',{y:isMob?-6:-14,ease:'none',scrollTrigger:{trigger:'#education',start:'top bottom',end:'bottom top',scrub:true}});
-
-  // Unified choreographed section reveals (reversible on scroll up/down)
-  const specs={
-   about:{
-    copy:()=>all('#about article p'),
-    clipOnly:()=>all('#about .book,#about .cup,#about .calling'),
-    cards:()=>all('#about .paper,#about .pencil')
-   },
-   work:{
-    copy:()=>all('#work .controls'),
-    media:()=>all('#work .poster:nth-child(-n+3) .mockup'),
-    cards:()=>all('#work .poster:nth-child(-n+3) .print,#work .poster:nth-child(-n+3) .caption')
-   },
-   services:{
-    copy:()=>all('#services .env-actions>*'),
-    cards:()=>envOpen?[]:all('#services #envelope')
-   },
-   skills:{
-    copy:()=>all('#skills .kit em'),
-    clipOnly:()=>all('#skills .kit svg'),
-    cards:()=>all('#skills .folder')
-   },
-   education:{
-    copy:()=>all('#education article p,#education article em'),
-    media:()=>all('#education .pass img'),
-    cards:()=>all('#education .pass')
-   },
-   contact:{
-    copy:()=>all('#contact footer a'),
-    cards:()=>all('#contact .business')
+ const media=gsap.matchMedia();
+ media.add({mobile:'(max-width:760px)',desktop:'(min-width:761px)'},context=>{
+  const mobile=context.conditions.mobile, amount=mobile?.54:1;
+  
+  function sequence(trigger,start='top bottom',end='bottom top'){
+   const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger,start,end,scrub:true,invalidateOnRefresh:true}});
+   tl.to({p:0},{p:1,duration:1},0);
+   
+   return tl;
+  }
+  // CSS translate is independent of transforms used by direct manipulation.
+  function drift(tl,node,frames){
+   const el=typeof node==='string'?$(node):node;
+   if(!el)return;
+   const frame=([at,x,y])=>({'--dx':x*amount+'px','--dy':y*amount+'px'});
+   const [first,...rest]=frames;
+   el.style.translate='var(--dx,0px) var(--dy,0px)';
+   gsap.set(el,frame(first));
+   let prev=first;
+   for(const step of rest){
+    tl.fromTo(el,frame(prev),{...frame(step),immediateRender:false,duration:step[0]-prev[0]},prev[0]);
+    prev=step;
    }
-  };
-
-  sections.forEach(section=>{
-   if(section===header)return;
-   const spec=specs[section.id]||{};
-   const label=section.querySelector('small');
-   const words=splitWords(section.querySelector('h2'));
-   const copy=spec.copy?spec.copy():[];
-   const media=spec.media?spec.media():[];
-   const clipOnly=spec.clipOnly?spec.clipOnly():[];
-   const cards=spec.cards?spec.cards():[];
-   let tl;
-
-   const prep=()=>{
-    if(section.id==='services'&&envOpen)return;
-    if(label)gsap.set(label,{opacity:0,y:12,filter:`blur(${blurPx}px)`});
-    if(words.length)gsap.set(words,{yPercent:108,opacity:0,filter:`blur(${blurPx}px)`});
-    if(copy.length)gsap.set(copy,{opacity:0,y:18,filter:`blur(${blurPx}px)`});
-    if(media.length)gsap.set(media,{clipPath:'inset(10% 0% 10% 0%)',scale:1.06,opacity:0});
-    if(clipOnly.length)gsap.set(clipOnly,{clipPath:'inset(12% 0% 12% 0%)',opacity:0});
-    if(cards.length){
-     const isPersp=section.id==='education'||section.id==='contact';
-     gsap.set(cards,isPersp?{opacity:0,y:26,scale:.95,rotateX:12,rotateY:section.id==='education'?-7:0,transformPerspective:1000}:{opacity:0,y:24,scale:.97});
-    }
-   };
-
-   const play=(fromTop)=>{
-    if(section.id==='services'&&envOpen)return;
-    tl?.kill();
-    tl=gsap.timeline({defaults:{ease,overwrite:'auto'}});
-    if(label)tl.fromTo(label,{opacity:fromTop?.35:0,y:fromTop?-10:12,filter:`blur(${blurPx}px)`},{opacity:1,y:0,filter:'blur(0px)',duration:.5,clearProps:'filter,transform'},0);
-    if(words.length)tl.fromTo(words,{yPercent:fromTop?-40:108,opacity:fromTop?.35:0,filter:`blur(${blurPx}px)`},{yPercent:0,opacity:1,filter:'blur(0px)',duration:.72,stagger:.06,clearProps:'filter,transform'},.04);
-    if(copy.length)tl.fromTo(copy,{opacity:fromTop?.35:0,y:fromTop?-12:18,filter:`blur(${blurPx}px)`},{opacity:1,y:0,filter:'blur(0px)',duration:.64,stagger:.07,clearProps:'filter,transform'},.12);
-    if(media.length)tl.fromTo(media,{clipPath:fromTop?'inset(0% 0% 8% 0%)':'inset(10% 0% 10% 0%)',scale:1.06,opacity:fromTop?.4:0},{clipPath:'inset(0% 0% 0% 0%)',scale:1,opacity:1,duration:.8,stagger:.07,clearProps:'clipPath,transform,opacity'},.1);
-    if(clipOnly.length)tl.fromTo(clipOnly,{clipPath:fromTop?'inset(0% 0% 10% 0%)':'inset(12% 0% 12% 0%)',opacity:fromTop?.4:0},{clipPath:'inset(0% 0% 0% 0%)',opacity:1,duration:.78,stagger:.07,clearProps:'clipPath,opacity'},.12);
-    if(cards.length){
-     const isPersp=section.id==='education'||section.id==='contact';
-     const fromVars=isPersp?{opacity:fromTop?.35:0,y:fromTop?-14:26,scale:.95,rotateX:fromTop?-6:12,rotateY:section.id==='education'?-7:0,transformPerspective:1000}:{opacity:fromTop?.35:0,y:fromTop?-14:24,scale:.97};
-     const toVars=isPersp?{opacity:1,y:0,scale:1,rotateX:0,rotateY:0,duration:.82,stagger:.07,clearProps:'transform,opacity'}:{opacity:1,y:0,scale:1,duration:.68,stagger:.07,clearProps:'transform,opacity'};
-     tl.fromTo(cards,fromVars,toVars,.14);
-    }
-   };
-
-   prep();
-   ScrollTrigger.create({
-    trigger:section,
-    start:'top 88%',
-    end:'bottom 12%',
-    onEnter:()=>play(false),
-    onEnterBack:()=>play(true),
-    onLeaveBack:()=>prep()
-   });
-  });
-
-  return ()=>{
-   gsap.set(all('small,.w-word,article p,#about .book,#about .cup,#about .calling,#about .paper,#about .pencil,#work .controls,#work .mockup,#work .print,#work .caption,#services .env-actions>*,#services #envelope,#skills .kit em,#skills .kit svg,#skills .folder,#education article em,#education .pass,#education .pass img,#contact footer a,#contact .business'),{clearProps:'all'});
-  };
+   translations.push(el)
+  }
+  const translations=[];
+  const hero=sequence(header,'top top');
+  drift(hero,'h1',[[0,0,0],[1,0,-128]]);
+  drift(hero,'.scene',[[0,0,0],[1,0,115]]);
+  hero.to('h1',{letterSpacing:'-.045em',duration:.86},0);
+  hero.to('.role,.avail',{opacity:.05,duration:.53},.19);
+  function heading(tl,id){
+   const el=$(id+' h2');
+   const words=splitWords(el);
+   tl.fromTo(words,{yPercent:105},{yPercent:0,duration:.22,stagger:{amount:.065},ease:'power1.out'},.025);
+   const label=$(id+' small');
+   if(label)tl.fromTo(label,{opacity:.1,y:18},{opacity:1,y:0,duration:.17},.015);
+  }
+  const desk=sequence('#about');
+  heading(desk,'#about');
+  for(const [selector,x,y,out] of [['.book',-116,108,-44],['.loose',-85,154,-65],['.paper:not(.loose)',92,175,-94],['.pencil',124,60,-75],['.cup',88,-58,-24]]){
+   drift(desk,selector,[[0,x,y],[.32,x*.23,y*.23],[.52,0,0],[1,-x*.19,out]]);
+  }
+  desk.fromTo('.calling',{x:55,y:102,rotation:2},{x:0,y:0,rotation:-12,duration:.37},.12);
+  desk.to('.calling',{y:-48,duration:.44},.56);
+  desk.fromTo('#about article p',{opacity:.18,y:42},{opacity:1,y:0,duration:.21,stagger:.055},.14);
+  const gallery=sequence(work,'top bottom','top top');
+  heading(gallery,'#work');
+  drift(gallery,track,[[0,0,120],[.88,0,0]]);
+  gallery.fromTo('.controls',{opacity:.1,y:24},{opacity:1,y:0,duration:.3},.55);
+  const env=sequence(studio,'top bottom',mobile?'top -75%':'bottom top');
+  heading(env,'#services');
+  drift(env,'.env-stage',[[0,mobile?0:60,145],[.29,mobile?0:12,42],[.48,0,0],[1,mobile?0:-18,-88]]);
+  env.fromTo('.env-stage',{'--lean':'7deg'},{'--lean':'0deg',duration:.46},0);
+  env.fromTo('.open-hint',{x:-22},{x:0,duration:.22},.17);
+  const kit=sequence('#skills');
+  heading(kit,'#skills');
+  kit.fromTo(folders,{x:mobile?24:114,y:46,opacity:.2},{x:0,y:0,opacity:1,stagger:.045,duration:.24,ease:'power1.out'},.025);
+  drift(kit,'.folders',[[0,0,52],[.45,0,0],[1,0,-65]]);
+  kit.fromTo('.kit svg',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:.23},.19);
+  const school=sequence('#education');
+  heading(school,'#education');
+  drift(school,hanger,[[0,0,-190],[.26,0,-44],[.47,0,0],[1,0,-55]]);
+  school.fromTo(hanger,{'--lean':'-13deg'},{'--lean':'6deg',duration:.25},0)
+   .to(hanger,{'--lean':'-2deg',duration:.13},.25)
+   .to(hanger,{'--lean':'0deg',duration:.13},.38)
+   .to(hanger,{'--lean':'5deg',duration:.49},.51);
+  school.fromTo('#education article p,#education em',{opacity:.1,y:28},{opacity:1,y:0,stagger:.07,duration:.19},.11);
+  const contact=sequence('#contact','top bottom','bottom bottom');
+  heading(contact,'#contact');
+  drift(contact,'.business',[[0,0,126],[.61,0,28],[.95,0,0]]);
+  contact.fromTo('.business',{'--lean':'-8deg',opacity:.18},{'--lean':'0deg',opacity:1,duration:.75,ease:'power1.out'},.12);
+  contact.fromTo('footer a',{y:18,opacity:.3},{y:0,opacity:1,duration:.18},.81);
+  return ()=>translations.forEach(el=>el.style.removeProperty('translate'));
  });
 }
 function locate(){

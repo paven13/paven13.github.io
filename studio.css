@@ -106,3 +106,30 @@ dialog.detail>button{background:var(--k);color:var(--s);border-radius:24px;paddi
  .detail-art{max-width:180px;margin:0 auto 28px}
  .detail h2{font-size:38px}
 }
+.hanger,.business{rotate:var(--lean,0deg)}
+#skills,#about,#services{overflow:clip}
+.env-stage{grid-template-columns:minmax(0,1fr)}
+.env-shell{min-width:0}
+.env-sheets{min-width:0}
+#services:has(.envelope[data-open=true]) .open-hint{display:none}
+@media(max-width:760px){
+ .envelope[data-open=true] .env-shell{aspect-ratio:auto}
+ .envelope[data-open=true] :is(.env-front,.env-back,.env-flap){visibility:hidden}
+ .env-stage{max-width:100%}
+}
+.env-stage{rotate:var(--lean,0deg)}
+
+/* V12 — About and toolkit */
+#about{background:#AA1010;color:#fff6e9}
+#about h2 i .w-mask{padding-inline:.18em;margin-inline:-.18em}
+#about article a{color:inherit;border-color:currentColor;text-decoration-color:currentColor;display:inline;margin:0}
+#skills{background:#080808;color:#edeae6;border-radius:clamp(24px,3.6vw,64px) clamp(24px,3.6vw,64px) 0 0; margin-top:-1px}
+#skills .folder{--paper:#dcdad8;--ink:#101010}
+#skills .folder:nth-child(4){--paper:#aaa8a6}
+#skills .folder button{background:linear-gradient(168deg,#ffffff42,transparent 48%,#0001),var(--paper)}
+#skills .folder:after{background:linear-gradient(#0001,#0002),var(--paper)}
+#skills .folder:has(button:is(:focus-visible,[aria-expanded=true])){--paper:#c31211;--ink:#fff6e9}
+#skills .drawer ul,#skills .drawer li{color:#111111;opacity:1}
+@media(hover:hover){#skills .folder:hover{--paper:#c31211;--ink:#fff6e9}}
+@media(prefers-reduced-motion:no-preference){#skills .folder button,#skills .folder:after{transition:background-color .2s,color .2s}}
+#skills{margin-top:clamp(-64px,-3.6vw,-24px)}
