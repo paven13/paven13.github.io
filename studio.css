@@ -508,3 +508,342 @@ body[data-theme="dark"] #menu { color: #edeae6; }
   .contact-bar { flex-wrap: wrap; justify-content: space-between; font-size: 11px; }
   .contact-giant { font-size: 23vw; }
 }
+
+/* Services Page — Reference Stationery Envelope & 4-Sheet Fan */
+body[data-page="services"] #services {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(82px, 10vh, 112px) 4.5vw clamp(32px, 4.5vh, 52px);
+  background: var(--s);
+  color: var(--k);
+}
+body[data-page="services"] .env-layout {
+  width: 100%;
+  max-width: 1260px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 30% 68%;
+  gap: 2%;
+  align-items: center;
+}
+body[data-page="services"] .env-copy h2 {
+  font-size: clamp(46px, 6vw, 94px);
+  line-height: .96;
+  letter-spacing: -.06em;
+  margin: 14px 0 12px;
+}
+body[data-page="services"] .env-hint-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 22px;
+}
+body[data-page="services"] .open-hint {
+  font-size: clamp(23px, 2vw, 33px);
+  color: var(--r);
+  transform: rotate(-5deg);
+  display: inline-block;
+  transition: opacity .25s;
+}
+body[data-page="services"] #services:has(.envelope[data-open=true]) .open-hint {
+  display: inline-block;
+  opacity: 1;
+}
+body[data-page="services"] .env-arrow {
+  width: clamp(64px, 6.8vw, 98px);
+  height: auto;
+  fill: none;
+  stroke: var(--r);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+body[data-page="services"] .env-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+body[data-page="services"] .env-stage {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  padding-top: clamp(148px, 21vh, 210px);
+  padding-bottom: 10px;
+  rotate: 0deg;
+}
+body[data-page="services"] .envelope {
+  width: min(100%, 490px);
+  aspect-ratio: 1.72;
+  cursor: pointer;
+  transition: opacity .35s, transform .35s, filter .35s;
+}
+body[data-page="services"] .env-stage.has-expanded .envelope {
+  opacity: .22;
+  transform: scale(.96);
+  filter: blur(1px);
+  pointer-events: none;
+}
+body[data-page="services"] .env-shell {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.72;
+}
+body[data-page="services"] .env-back,
+body[data-page="services"] .env-front,
+body[data-page="services"] .env-flap {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+}
+body[data-page="services"] .env-back {
+  background-color: #131313;
+  border: 1px solid #262626;
+  border-radius: 3px;
+  box-shadow: 0 26px 52px rgba(8, 8, 8, .28), 0 8px 18px rgba(8, 8, 8, .18);
+  z-index: 1;
+}
+body[data-page="services"] .env-sheets {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+body[data-page="services"] .envelope[data-open="true"] .env-sheets {
+  pointer-events: auto;
+}
+body[data-page="services"] .env-front {
+  border-radius: 3px;
+  z-index: 4;
+}
+body[data-page="services"] .env-flap {
+  height: 55%;
+  z-index: 6;
+}
+body[data-page="services"] .wax-seal {
+  top: 56%;
+  left: 50%;
+  width: clamp(62px, 6vw, 76px);
+  height: clamp(62px, 6vw, 76px);
+  z-index: 7;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .55));
+}
+body[data-page="services"] .envelope[data-open="true"] .wax-seal {
+  z-index: 5;
+  cursor: default;
+}
+body[data-page="services"] .sheet-card {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  width: clamp(148px, 13.4vw, 188px);
+  margin-left: calc(clamp(148px, 13.4vw, 188px) / -2);
+  transform-origin: 50% 92%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: calc(var(--i) + 1);
+  will-change: transform, opacity;
+}
+body[data-page="services"] .envelope[data-open="true"] .sheet-card {
+  pointer-events: auto;
+}
+body[data-page="services"] .sheet-inner {
+  background-color: #f1ebe2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.04'/%3E%3C/svg%3E");
+  color: #111111;
+  border: 1px solid rgba(8, 8, 8, .12);
+  border-top: 3px solid var(--r);
+  border-radius: 2px;
+  padding: 14px 13px 48px;
+  min-height: clamp(248px, 31vh, 312px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-align: left;
+  box-shadow: -4px 8px 20px rgba(8, 8, 8, .22), 2px 4px 10px rgba(8, 8, 8, .12);
+  transition: box-shadow .3s ease;
+}
+body[data-page="services"] .sheet-card:hover .sheet-inner {
+  transform: none;
+  box-shadow: -6px 16px 32px rgba(8, 8, 8, .28), 3px 6px 14px rgba(8, 8, 8, .16);
+}
+body[data-page="services"] .sheet-num {
+  display: block;
+  font: 600 11px/1 M;
+  letter-spacing: .04em;
+  color: var(--r);
+  margin-bottom: 7px;
+}
+body[data-page="services"] .sheet-inner strong {
+  display: block;
+  font: 600 clamp(16px, 1.35vw, 20px)/1.06 B;
+  letter-spacing: -.03em;
+  color: #111111;
+  margin-bottom: 10px;
+}
+body[data-page="services"] .sheet-art {
+  width: 52px;
+  height: 40px;
+  margin: 2px auto 12px;
+  color: #111111;
+}
+body[data-page="services"] .sheet-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+body[data-page="services"] .sheet-inner p {
+  margin: 0;
+  font: 500 clamp(11px, .88vw, 12.5px)/1.35 M;
+  color: #2b2927;
+  text-align: center;
+}
+
+/* Right-Side In-Place Expanded Service Sheet */
+body[data-page="services"] .service-expanded {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 10px;
+}
+body[data-page="services"] .service-expanded[hidden] {
+  display: none;
+}
+body[data-page="services"] .service-expanded-inner {
+  width: min(100%, 520px);
+  max-height: min(76svh, 590px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background-color: #f1ebe2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.04'/%3E%3C/svg%3E");
+  color: #111111;
+  border: 1px solid rgba(8, 8, 8, .14);
+  border-top: 3px solid var(--r);
+  border-radius: 3px;
+  padding: clamp(22px, 2.8vw, 34px);
+  box-shadow: 0 28px 60px rgba(8, 8, 8, .34), 0 6px 18px rgba(8, 8, 8, .18);
+  text-align: left;
+  position: relative;
+}
+body[data-page="services"] .service-close {
+  float: right;
+  position: sticky;
+  top: 0;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font: 13px M;
+  color: #111111;
+  background: #f1ebe2;
+  border-bottom: 1px solid rgba(8, 8, 8, .35);
+}
+body[data-page="services"] .service-close:hover {
+  color: var(--r);
+  border-color: var(--r);
+}
+body[data-page="services"] .service-expanded-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+body[data-page="services"] .service-expanded-top .sheet-art {
+  margin: 0;
+  width: 44px;
+  height: 34px;
+}
+body[data-page="services"] .service-expanded-inner small {
+  color: var(--r);
+  display: block;
+  margin-bottom: 6px;
+}
+body[data-page="services"] .service-expanded-inner h3 {
+  font: 600 clamp(26px, 2.6vw, 40px)/1.05 B;
+  letter-spacing: -.04em;
+  margin: 0 0 12px;
+  color: #111111;
+}
+body[data-page="services"] .service-expanded-inner p {
+  font: 400 clamp(14px, 1.08vw, 17px)/1.5 M;
+  color: #2b2927;
+  margin: 0 0 16px;
+}
+body[data-page="services"] .service-expanded-inner ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+}
+body[data-page="services"] .service-expanded-inner li {
+  padding: 8px 0;
+  border-top: 1px solid rgba(8, 8, 8, .15);
+  font: 500 14px/1.4 M;
+  color: #111111;
+}
+body[data-page="services"] .service-expanded-inner .talk {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 11px 24px;
+  border-radius: 40px;
+  background: var(--r);
+  color: #fff6e9;
+  font: 500 14px M;
+}
+body[data-page="services"] .service-expanded-inner .talk:hover {
+  background: #111111;
+}
+
+@media (max-width: 1024px) {
+  body[data-page="services"] .env-layout { grid-template-columns: 34% 64%; }
+  body[data-page="services"] .envelope { width: min(100%, 430px); }
+  body[data-page="services"] .sheet-card { width: clamp(132px, 14.5vw, 165px); margin-left: calc(clamp(132px, 14.5vw, 165px) / -2); }
+}
+
+@media (max-width: 768px) {
+  body[data-page="services"] #services {
+    display: block;
+    padding: 84px 5vw 56px;
+    min-height: 100svh;
+  }
+  body[data-page="services"] .env-layout { display: block; }
+  body[data-page="services"] .env-copy h2 { font-size: clamp(44px, 13vw, 78px); margin: 12px 0 8px; }
+  body[data-page="services"] .env-hint-wrap { margin: 2px 0 14px; }
+  body[data-page="services"] .env-actions { flex-direction: row; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 24px; }
+  body[data-page="services"] .env-stage { padding-top: 12px; display: block; }
+  body[data-page="services"] .envelope { width: 100%; max-width: 360px; margin: 0 auto; aspect-ratio: auto; }
+  body[data-page="services"] .env-shell { aspect-ratio: 1.72; }
+  body[data-page="services"] .envelope[data-open="true"] .env-shell { aspect-ratio: auto; }
+  body[data-page="services"] .envelope[data-open="true"] :is(.env-front, .env-back, .env-flap, .wax-seal) { display: none; }
+  body[data-page="services"] .envelope[data-open="true"] .env-sheets {
+    position: relative;
+    inset: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 18px;
+    z-index: 8;
+  }
+  body[data-page="services"] .envelope[data-open="true"] .sheet-card {
+    position: static;
+    width: 100%;
+    margin: 0;
+    transform-origin: 50% 80%;
+  }
+  body[data-page="services"] .envelope[data-open="true"] .sheet-card:nth-child(odd) { transform: rotate(-2.5deg); }
+  body[data-page="services"] .envelope[data-open="true"] .sheet-card:nth-child(even) { transform: rotate(2.5deg); }
+  body[data-page="services"] .sheet-inner { min-height: 175px; padding: 12px 11px 14px; }
+  body[data-page="services"] .sheet-inner strong { font-size: clamp(16px, 4.3vw, 20px); margin-bottom: 8px; }
+  body[data-page="services"] .sheet-art { width: 42px; height: 32px; margin-bottom: 8px; }
+  body[data-page="services"] .sheet-inner p { font-size: 11.5px; }
+  body[data-page="services"] .service-expanded {
+    position: fixed;
+    inset: 68px 4vw 16px;
+    z-index: 40;
+    padding: 0;
+  }
+  body[data-page="services"] .service-expanded-inner { max-height: 100%; }
+}

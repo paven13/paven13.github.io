@@ -253,25 +253,59 @@ if(work&&track&&typeof works!=='undefined'){
  addEventListener('pointerup',()=>{mouseDown=false});
  work.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();jump(index+(e.key==='ArrowRight'?1:-1))}};
 }
-const studio=$('#services'),envelope=$('#envelope'),envSheets=$('#envSheets'),envFlap=$('#envFlap'),waxSeal=$('#waxSeal'),envHint=$('#envHint'),envToggle=$('#envToggle');
-let envOpen=false,envTl,sheets=[];
-const fan=[{x:-182,y:-154,r:-14},{x:-62,y:-190,r:-5},{x:62,y:-190,r:5},{x:182,y:-154,r:14}];
-function openStudio(i){
- if(!modal||typeof services==='undefined')return;
- const [name,desc,items,,art]=services[i];
- modal.classList.add('detail');
- modal.innerHTML='<button autofocus>Close ×</button><div class="sheet"><div class="detail-art"><svg viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+art+'</svg></div><article><small>'+num(i+1)+'　/　Service</small><h2>'+name+'</h2><p>'+desc+'</p><ul>'+items.map(s=>'<li>'+s+'</li>').join('')+'</ul><a class="talk" href="/#contact">Let’s talk →</a></article></div>';
- modal.querySelector('button').onclick=()=>modal.close();
- modal.querySelector('a').onclick=e=>{e.preventDefault();modal.close();smooth?.start();exitTo('/',['paven_nav','contact'])};
- modal.addEventListener('close',()=>modal.classList.remove('detail'),{once:true});
- smooth?.stop();modal.showModal();modal.scrollTop=0;
- if(!reduced)gsap.from('.sheet>*',{opacity:0,y:35,duration:.45,stagger:.07})
+const studio=$('#services'),envelope=$('#envelope'),envSheets=$('#envSheets'),envFlap=$('#envFlap'),waxSeal=$('#waxSeal'),envHint=$('#envHint'),envArrow=$('#envArrow'),envToggle=$('#envToggle'),serviceExpanded=$('#serviceExpanded'),envStage=studio?.querySelector('.env-stage');
+let envOpen=false,envTl,sheets=[],activeSheet=null;
+const fan=[{x:-178,y:-144,r:-18},{x:-60,y:-172,r:-6},{x:60,y:-172,r:6},{x:178,y:-144,r:18}];
+const sheetData=[
+ {short:'Leads and follow-ups',svg:'<rect x="14" y="6" width="32" height="36" rx="2"/><path d="M10 13h7M10 21h7M10 29h7M10 36h7"/><circle cx="31" cy="20" r="4.5"/><path d="M23 32c1.5-5 14.5-5 16 0"/><line x1="22" y1="36" x2="40" y2="36" stroke="#d41514" stroke-width="2.2"/>'},
+ {short:'Custom business tools',svg:'<path d="M28 6L48 15L28 24L8 15Z"/><path d="M28 16L48 25L28 34L8 25Z" stroke="#d41514"/><path d="M28 26L48 35L28 44L8 35Z"/>'},
+ {short:'Websites and stores',svg:'<rect x="6" y="8" width="44" height="32" rx="3"/><line x1="6" y1="16" x2="50" y2="16"/><circle cx="12" cy="12" r="1.4" fill="#d41514" stroke="none"/><circle cx="17" cy="12" r="1.4" fill="#d41514" stroke="none"/><circle cx="22" cy="12" r="1.4" fill="#d41514" stroke="none"/><path d="M11 35L21 24L29 31L36 22L45 35"/>'},
+ {short:'Logos and brand identity',svg:'<path d="M28 6L17 24L21 36H35L39 24Z"/><line x1="28" y1="6" x2="28" y2="23"/><circle cx="28" cy="24" r="2.2" fill="#111" stroke="none"/><rect x="19" y="36" width="18" height="5" rx="1" stroke="#d41514"/>'}
+];
+function closeExpandedService(immediate=false){
+ if(!serviceExpanded||serviceExpanded.hidden)return;
+ const prevIdx=activeSheet;
+ activeSheet=null;
+ const inner=serviceExpanded.querySelector('.service-expanded-inner');
+ const finish=()=>{
+  serviceExpanded.hidden=true;serviceExpanded.inert=true;serviceExpanded.innerHTML='';
+  if(envStage)envStage.classList.remove('has-expanded');
+  if(prevIdx!=null&&sheets[prevIdx])sheets[prevIdx].focus({preventScroll:true});
+ };
+ if(reduced||immediate||!inner){finish();return}
+ const r=prevIdx!=null?fan[prevIdx].r:0;
+ gsap.to(inner,{scale:.74,rotation:r,y:36,opacity:0,duration:.34,ease:'power3.in',onComplete:finish});
 }
+function openStudio(i){
+ if(!serviceExpanded||typeof services==='undefined')return;
+ const [name,desc,items]=services[i];
+ activeSheet=i;
+ if(envStage)envStage.classList.add('has-expanded');
+ serviceExpanded.hidden=false;serviceExpanded.inert=false;
+ serviceExpanded.innerHTML=`<div class="service-expanded-inner"><button type="button" class="service-close" aria-label="Close service details">Close ×</button><small>${num(i+1)}　/　Service</small><div class="service-expanded-top"><div class="sheet-art"><svg viewBox="0 0 56 46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sheetData[i].svg}</svg></div><h3>${name}</h3></div><p>${desc}</p><ul>${items.map(s=>`<li>${s}</li>`).join('')}</ul><a class="talk" href="/#contact">Let’s talk →</a></div>`;
+ const closeBtn=serviceExpanded.querySelector('.service-close');
+ closeBtn.onclick=()=>closeExpandedService();
+ serviceExpanded.querySelector('.talk').onclick=e=>{e.preventDefault();exitTo('/',['paven_nav','contact'])};
+ closeBtn.focus({preventScroll:true});
+ const inner=serviceExpanded.querySelector('.service-expanded-inner');
+ if(!reduced)gsap.fromTo(inner,{scale:.72,rotation:fan[i].r,y:40,opacity:0},{scale:1,rotation:0,y:0,opacity:1,duration:.46,ease:'power4.out'});
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&activeSheet!=null)closeExpandedService()});
 if(studio&&envelope&&envSheets&&typeof services!=='undefined'){
- services.forEach(([name,desc,items,,art],i)=>{
+ services.forEach(([name],i)=>{
   const b=document.createElement('button');b.className='sheet-card';b.style.setProperty('--i',i);
-  b.innerHTML=`<div class="sheet-inner"><div><div class="sheet-top"><small>${num(i+1)}</small><div class="sheet-art"><svg viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${art}</svg></div></div><strong>${name}</strong><p>${desc}</p><ul class="sheet-list">${items.slice(0,2).map(s=>`<li>${s}</li>`).join('')}</ul></div><div class="sheet-more">Open sheet →</div></div>`;
+  b.innerHTML=`<div class="sheet-inner"><span class="sheet-num">${num(i+1)}</span><strong>${name}</strong><div class="sheet-art"><svg viewBox="0 0 56 46" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sheetData[i].svg}</svg></div><p>${sheetData[i].short}</p></div>`;
   b.onclick=e=>{e.stopPropagation();openStudio(i)};
+  b.onpointerenter=e=>{
+   if(e.pointerType!=='mouse'||!envOpen||activeSheet!=null||reduced||matchMedia('(max-width:768px)').matches)return;
+   const s=Math.min(1,(envelope.clientWidth||490)/490);
+   gsap.to(b,{y:fan[i].y*s-24*s,rotation:fan[i].r*.65,scale:1.025,zIndex:10,duration:.3,ease:'power3.out',overwrite:'auto'});
+  };
+  b.onpointerleave=e=>{
+   if(e.pointerType!=='mouse'||!envOpen||reduced||matchMedia('(max-width:768px)').matches)return;
+   const s=Math.min(1,(envelope.clientWidth||490)/490);
+   gsap.to(b,{y:fan[i].y*s,rotation:fan[i].r,scale:1,zIndex:i+1,duration:.3,ease:'power3.out',overwrite:'auto'});
+  };
   envSheets.append(b);
  });
  sheets=all('.sheet-card');
@@ -287,14 +321,14 @@ function openEnvelope(choice){
  gsap.killTweensOf(envelope);gsap.set(envelope,{opacity:1,clearProps:'transform'});
  envOpen=true;
  envelope.dataset.open='true';
- envHint.style.opacity='0';
- envToggle.hidden=false;
- envToggle.setAttribute('aria-expanded','true');
- waxSeal.setAttribute('aria-expanded','true');
- waxSeal.tabIndex=-1;
+ if(envHint)envHint.textContent='Pick a sheet';
+ if(envToggle){envToggle.hidden=false;envToggle.setAttribute('aria-expanded','true')}
+ if(waxSeal){waxSeal.setAttribute('aria-expanded','true');waxSeal.tabIndex=-1}
  const d=t=>reduced?0:t;
  const mobile=matchMedia('(max-width:768px)').matches;
- const s=Math.min(1,(envelope.clientWidth||460)/460);
+ const s=Math.min(1,(envelope.clientWidth||490)/490);
+ const arrowPath=envArrow?.querySelector('path');
+ if(arrowPath&&!reduced){const len=arrowPath.getTotalLength();gsap.set(arrowPath,{strokeDasharray:len,strokeDashoffset:len})}
  envTl?.kill();
  envTl=gsap.timeline({
   onComplete:()=>{
@@ -302,47 +336,44 @@ function openEnvelope(choice){
    if(choice!=null){spotlight(choice);setTimeout(()=>openStudio(choice),reduced?0:120)}
   }
  });
- envTl.to(waxSeal,{y:-18,scale:1.14,rotation:-24,opacity:0,duration:d(.24),ease:'power2.in'})
-  .set(waxSeal,{pointerEvents:'none'})
-  .to(envFlap,{transformPerspective:1400,rotateX:172,opacity:mobile?0:1,duration:d(.42),ease:'power2.inOut',onUpdate(){if(this.progress()>.46)envFlap.style.zIndex='0'}},d(.12));
+ envTl.to(waxSeal,{scale:.94,duration:d(.08),ease:'power2.inOut'})
+  .to(waxSeal,{scale:1,duration:d(.08),ease:'power2.out'})
+  .to(envelope,{y:3,duration:d(.08),yoyo:true,repeat:1,ease:'power2.inOut'},0)
+  .to(envFlap,{transformPerspective:1400,rotateX:172,opacity:mobile?0:1,duration:d(.45),ease:'power3.inOut',onUpdate(){if(this.progress()>.46)envFlap.style.zIndex='0'}},d(.12));
  if(mobile){
-  gsap.set(sheets,{x:0,rotation:0,scale:1,clearProps:'transform'});
-  envTl.fromTo(sheets,{opacity:0,y:22},{opacity:1,y:0,duration:d(.38),stagger:d(.06),ease:'power3.out'},d(.36));
+  gsap.set(sheets,{x:0,y:0,scale:1,clearProps:'transform'});
+  envTl.fromTo(sheets,{opacity:0,y:24},{opacity:1,y:0,duration:d(.42),stagger:d(.07),ease:'power4.out',clearProps:'y'},d(.4));
  }else{
-  envTl.fromTo(sheets,{x:0,y:24,rotation:0,scale:.82*s,opacity:0},{y:-135*s,scale:.92*s,opacity:1,duration:d(.34),stagger:d(.04),ease:'power3.out'},d(.36))
-   .set(envSheets,{zIndex:5})
-   .to(sheets,{x:i=>fan[i].x*s,y:i=>fan[i].y*s,rotation:i=>fan[i].r,scale:s,duration:d(.44),stagger:d(.035),ease:'power3.out'});
+  envTl.fromTo(sheets,{x:0,y:36,rotation:0,scale:.92},{y:-118*s,opacity:1,duration:d(.4),ease:'power3.out'},d(.34))
+   .to(sheets,{x:i=>fan[i].x*s,y:i=>fan[i].y*s,rotation:i=>fan[i].r,scale:1,duration:d(.75),stagger:d(.07),ease:'power4.out'},d(.62));
  }
+ if(arrowPath&&!reduced)envTl.to(arrowPath,{strokeDashoffset:0,duration:d(.45),ease:'power3.out'},d(.95));
 }
 function closeEnvelope(){
  if(!envOpen)return;
+ closeExpandedService(true);
  envOpen=false;
  const d=t=>reduced?0:t;
  const mobile=matchMedia('(max-width:768px)').matches;
- const s=Math.min(1,(envelope.clientWidth||460)/460);
+ const s=Math.min(1,(envelope.clientWidth||490)/490);
  sheets.forEach(el=>el.classList.remove('spotlight'));
  envTl?.kill();
  envTl=gsap.timeline({
   onComplete:()=>{
    envelope.dataset.open='false';
-   envHint.style.opacity='1';
-   envToggle.hidden=true;
-   envToggle.setAttribute('aria-expanded','false');
-   waxSeal.setAttribute('aria-expanded','false');
-   waxSeal.tabIndex=0;
+   if(envHint)envHint.textContent='Open me';
+   if(envToggle){envToggle.hidden=true;envToggle.setAttribute('aria-expanded','false')}
+   if(waxSeal){waxSeal.setAttribute('aria-expanded','false');waxSeal.tabIndex=0}
    smooth?.resize();ScrollTrigger.refresh();
   }
  });
  if(mobile){
-  envTl.to(sheets,{opacity:0,y:16,duration:d(.22),stagger:d(.03),ease:'power2.in'});
+  envTl.to(sheets,{opacity:0,y:16,duration:d(.24),stagger:d(.03),ease:'power2.in'});
  }else{
-  envTl.to(sheets,{x:0,y:-125*s,rotation:0,scale:.9*s,duration:d(.28),stagger:d(.03),ease:'power2.inOut'})
-   .set(envSheets,{zIndex:2})
-   .to(sheets,{y:24,scale:.82*s,opacity:0,duration:d(.24),ease:'power2.in'});
+  envTl.to(sheets,{x:0,y:-118*s,rotation:0,scale:.92,duration:d(.34),stagger:d(.03),ease:'power2.inOut'})
+   .to(sheets,{y:36,opacity:0,duration:d(.26),ease:'power2.in'});
  }
- envTl.to(envFlap,{transformPerspective:1400,rotateX:0,opacity:1,duration:d(.38),ease:'power2.inOut',onUpdate(){if(this.progress()>.46)envFlap.style.zIndex='6'}},mobile?d(.14):d(.34))
-  .set(waxSeal,{pointerEvents:'auto'})
-  .to(waxSeal,{y:0,scale:1,rotation:0,opacity:1,duration:d(.26),ease:'power2.out'},mobile?d(.36):d(.56));
+ envTl.to(envFlap,{transformPerspective:1400,rotateX:0,opacity:1,duration:d(.42),ease:'power3.inOut',onUpdate(){if(this.progress()>.46)envFlap.style.zIndex='6'}},mobile?d(.16):d(.44));
 }
 if(envelope)envelope.onclick=()=>{if(!envOpen)openEnvelope();else closeEnvelope()};
 if(envToggle)envToggle.onclick=e=>{e.stopPropagation();closeEnvelope()};
@@ -464,12 +495,10 @@ if(!reduced){
 function syncEnvelope(){
  if(!envOpen||!envelope)return;
  const mobile=matchMedia('(max-width:768px)').matches;
- if(mobile){gsap.set(envFlap,{opacity:0});gsap.set(sheets,{x:0,y:0,rotation:0,scale:1,opacity:1})}
+ if(mobile){gsap.set(sheets,{x:0,y:0,rotation:0,scale:1,opacity:1,clearProps:'transform'})}
  else{
-  gsap.set(envFlap,{opacity:1});
-  const s=Math.min(1,(envelope.clientWidth||460)/460);
-  gsap.set(envSheets,{zIndex:5});
-  sheets.forEach((el,i)=>gsap.set(el,{x:fan[i].x*s,y:fan[i].y*s,rotation:fan[i].r,scale:s,opacity:1}));
+  const s=Math.min(1,(envelope.clientWidth||490)/490);
+  sheets.forEach((el,i)=>gsap.set(el,{x:fan[i].x*s,y:fan[i].y*s,rotation:fan[i].r,scale:1,opacity:1}));
  }
 }
 addEventListener('resize',syncEnvelope);
