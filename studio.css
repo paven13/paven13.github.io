@@ -398,6 +398,7 @@ body[data-theme="dark"] #menu { color: #edeae6; }
   overflow-wrap: anywhere;
   min-height: 44px;
 }
+.contact-email span:first-child { color: #FFF6E9; }
 .contact-email::after {
   content: '';
   position: absolute;
