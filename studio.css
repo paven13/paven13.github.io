@@ -335,6 +335,30 @@ body[data-theme="dark"] nav #linkedin path,
 body[data-theme="dark"] nav #linkedin circle { fill: #080808; }
 body[data-theme="dark"] #menu { color: #edeae6; }
 
+body[data-page="home"] { background: #080808; }
+body[data-page="home"] main { padding-top: 0; background: #080808; position: relative; z-index: 2; }
+@media (prefers-reduced-motion: no-preference) {
+  body[data-page="home"] header#home {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    transform-origin: center top;
+    will-change: transform;
+  }
+  body[data-page="home"] #education {
+    position: sticky;
+    top: var(--edu-sticky-top, 0px);
+    z-index: 3;
+    transform-origin: center center;
+    will-change: transform;
+  }
+}
+body[data-page="home"] #about {
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 -20px 48px rgba(8, 8, 8, .38), 0 -4px 14px rgba(8, 8, 8, .2);
+}
+
 /* Redesigned Let's Talk Section */
 #contact {
   background: #080808;
@@ -348,6 +372,9 @@ body[data-theme="dark"] #menu { color: #edeae6; }
   text-align: center;
   overflow: hidden;
   position: relative;
+  z-index: 4;
+  border-radius: 46px 46px 0 0;
+  box-shadow: 0 -20px 48px rgba(8, 8, 8, .44), 0 -4px 14px rgba(8, 8, 8, .24);
 }
 .contact-center {
   width: 100%;
@@ -506,7 +533,7 @@ body[data-theme="dark"] #menu { color: #edeae6; }
 .contact-giant span { color: var(--r); }
 
 @media (max-width: 768px) {
-  #contact { padding: 84px 6vw 0; }
+  #contact { padding: 84px 6vw 0; border-radius: 24px 24px 0 0; }
   .contact-bar { flex-wrap: wrap; justify-content: space-between; font-size: 11px; }
   .contact-giant { font-size: 23vw; }
 }
