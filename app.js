@@ -80,11 +80,20 @@ const folders=$('.folders')&&typeof SKILL_CATEGORIES!=='undefined'?SKILL_CATEGOR
  return node
 }):[];
 const pass=$('.pass'),hanger=$('.hanger');
+let drag=false;
 if(pass&&hanger){
- let drag=false,angle=0,velocity=0,moved=false,start=0;
+ let angle=0,velocity=0,moved=false,start=0;
  function swing(){if(drag)return;velocity=(velocity-angle*.045)*.91;angle+=velocity;hanger.style.transform='rotate('+angle+'deg)';if(Math.abs(angle)+Math.abs(velocity)>.03)requestAnimationFrame(swing)}
- pass.onpointerdown=e=>{drag=true;moved=false;start=e.clientX;pass.setPointerCapture(e.pointerId)};
- pass.onpointermove=e=>{if(!drag)return;const delta=e.clientX-start;if(Math.abs(delta)>5)moved=true;angle=Math.max(-26,Math.min(26,-delta/6));hanger.style.transform='rotate('+angle+'deg)'};
+ pass.onpointerdown=e=>{drag=true;moved=false;start=e.clientX;pass.style.setProperty('--rx','0deg');pass.style.setProperty('--ry','0deg');pass.setPointerCapture(e.pointerId)};
+ pass.onpointermove=e=>{
+  if(drag){const delta=e.clientX-start;if(Math.abs(delta)>5)moved=true;angle=Math.max(-26,Math.min(26,-delta/6));hanger.style.transform='rotate('+angle+'deg)';return}
+  if(reduced||e.pointerType!=='mouse'||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  const r=pass.getBoundingClientRect();
+  const nx=(e.clientX-r.left)/r.width-.5,ny=(e.clientY-r.top)/r.height-.5;
+  pass.style.setProperty('--rx',(ny*-6).toFixed(2)+'deg');
+  pass.style.setProperty('--ry',(nx*8).toFixed(2)+'deg');
+ };
+ pass.onpointerleave=()=>{pass.style.setProperty('--rx','0deg');pass.style.setProperty('--ry','0deg')};
  pass.onpointerup=pass.onpointercancel=()=>{drag=false;if(reduced)angle=0;swing()};
  pass.onclick=e=>{if(!moved||!e.detail)pass.classList.toggle('turned')};
 }
@@ -447,24 +456,35 @@ if(!reduced){
    hero.to('.role,.avail',{opacity:.05,duration:.53},.19);
   }
   if($('#about')){
-   const desk=sequence('#about');
-   heading(desk,'#about');
-   for(const [selector,x,y,out] of [['.book',-116,108,-44],['.loose',-85,154,-65],['.paper:not(.loose)',92,175,-94],['.pencil',124,60,-75],['.cup',88,-58,-24]]){
-    drift(desk,selector,[[0,x,y],[.32,x*.23,y*.23],[.52,0,0],[1,-x*.19,out]]);
-   }
-   desk.fromTo('.calling',{x:55,y:102,rotation:2},{x:0,y:0,rotation:-12,duration:.37},.12);
-   desk.to('.calling',{y:-48,duration:.44},.56);
-   desk.fromTo('#about article p',{opacity:.18,y:42},{opacity:1,y:0,duration:.21,stagger:.055},.14);
+   const scale=mobile?.4:1;
+   const deskItems=[['#about .book',8],['#about .paper.loose',12],['#about .paper:not(.loose)',16],['#about .cup',10],['#about .pencil',6],['#about .calling',14]];
+   const deskPx=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'#about',start:'top bottom',end:'bottom top',scrub:.8,invalidateOnRefresh:true}});
+   deskItems.forEach(([sel,dist])=>{
+    const el=$(sel);
+    if(el)deskPx.fromTo(el,{'--py':(dist*scale)+'px'},{'--py':(-dist*scale)+'px',duration:1},0);
+   });
+   const aboutText=gsap.timeline({scrollTrigger:{trigger:'#about article',start:'top 78%',once:true}});
+   aboutText.fromTo('#about article small',{y:14,opacity:0},{y:0,opacity:1,duration:.55,ease:'power3.out'},0)
+    .fromTo('#about article h2>div',{y:22,opacity:0},{y:0,opacity:1,duration:.7,stagger:.1,ease:'power3.out'},.06)
+    .fromTo('#about article p',{y:12,opacity:0},{y:0,opacity:1,duration:.6,stagger:.1,ease:'power3.out'},.22);
   }
   if($('#education')&&hanger){
    const school=sequence('#education');
-   heading(school,'#education');
    drift(school,hanger,[[0,0,-190],[.26,0,-44],[.47,0,0],[1,0,-55]]);
    school.fromTo(hanger,{'--lean':'-13deg'},{'--lean':'6deg',duration:.25},0)
     .to(hanger,{'--lean':'-2deg',duration:.13},.25)
     .to(hanger,{'--lean':'0deg',duration:.13},.38)
     .to(hanger,{'--lean':'5deg',duration:.49},.51);
-   school.fromTo('#education article p,#education em',{opacity:.1,y:28},{opacity:1,y:0,stagger:.07,duration:.19},.11);
+   const pScale=mobile?.55:1;
+   const pendulumTl=gsap.timeline({scrollTrigger:{trigger:'#education',start:'top 68%',once:true}});
+   pendulumTl.to(hanger,{'--pendulum':(2.8*pScale)+'deg',duration:.5,ease:'sine.inOut'})
+    .to(hanger,{'--pendulum':(-1.8*pScale)+'deg',duration:.55,ease:'sine.inOut'})
+    .to(hanger,{'--pendulum':(.8*pScale)+'deg',duration:.48,ease:'sine.inOut'})
+    .to(hanger,{'--pendulum':'0deg',duration:.42,ease:'sine.out'});
+   const eduText=gsap.timeline({scrollTrigger:{trigger:'#education article',start:'top 78%',once:true}});
+   eduText.fromTo('#education article small',{y:14,opacity:0},{y:0,opacity:1,duration:.5,ease:'power3.out'},0)
+    .fromTo('#education article h2',{y:18,opacity:0},{y:0,opacity:1,duration:.7,ease:'power3.out'},.06)
+    .fromTo('#education article p,#education article em',{y:14,opacity:0},{y:0,opacity:1,duration:.65,stagger:.1,ease:'power3.out'},.18);
   }
   if($('#contact')){
    const words=splitWords($('#contact h2'));
