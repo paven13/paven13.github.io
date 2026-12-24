@@ -476,9 +476,18 @@ if(!reduced){
    if(dot)cTl.fromTo(dot,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.35,ease:'power3.out'},.22);
    if(sigPaths.length){
     const strokes=sigPaths.slice(0,-1),flourish=sigPaths[sigPaths.length-1];
-    let t0=.28;
-    strokes.forEach(path=>{cTl.to(path,{strokeDashoffset:0,duration:.32,ease:'power2.inOut'},t0);t0+=.22});
-    cTl.to(flourish,{strokeDashoffset:0,duration:.45,ease:'power3.out'},t0);
+    let t0=.25;
+    strokes.forEach(path=>{cTl.to(path,{strokeDashoffset:0,duration:.24,ease:'power2.inOut'},t0);t0+=.16});
+    cTl.to(flourish,{strokeDashoffset:0,duration:.48,ease:'power3.out'},t0);
+    const sigLink=$('#contact .contact-sig-link');
+    if(sigLink&&flourish&&!sigLink.dataset.bound){
+     sigLink.dataset.bound='1';
+     const len=flourish.getTotalLength();
+     sigLink.addEventListener('mouseenter',()=>{
+      if(reduced)return;
+      gsap.fromTo(flourish,{strokeDashoffset:len},{strokeDashoffset:0,duration:.45,ease:'power3.out',overwrite:'auto'});
+     });
+    }
    }
    cTl.fromTo('#contact .contact-email-row,#contact .contact-phone',{y:20,opacity:0},{y:0,opacity:1,duration:.5,stagger:.1,ease:'power3.out'},.55)
     .fromTo('#contact .contact-social a',{y:14,opacity:0},{y:0,opacity:1,duration:.4,stagger:.07,ease:'power3.out'},.75)
