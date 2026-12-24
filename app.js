@@ -489,29 +489,12 @@ if(!reduced){
   if($('#contact')){
    const words=splitWords($('#contact h2'));
    const dot=$('#contact h2 .dot');
-   const sigPaths=all('#contact .contact-sig path');
-   sigPaths.forEach(path=>{const len=path.getTotalLength();gsap.set(path,{strokeDasharray:len,strokeDashoffset:len})});
    const cTl=gsap.timeline({scrollTrigger:{trigger:'#contact',start:'top 72%',once:true}});
    cTl.fromTo(words,{yPercent:105},{yPercent:0,duration:.65,stagger:.08,ease:'power4.out'},0);
    if(dot)cTl.fromTo(dot,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.35,ease:'power3.out'},.22);
-   if(sigPaths.length){
-    const strokes=sigPaths.slice(0,-1),flourish=sigPaths[sigPaths.length-1];
-    let t0=.25;
-    strokes.forEach(path=>{cTl.to(path,{strokeDashoffset:0,duration:.24,ease:'power2.inOut'},t0);t0+=.16});
-    cTl.to(flourish,{strokeDashoffset:0,duration:.48,ease:'power3.out'},t0);
-    const sigLink=$('#contact .contact-sig-link');
-    if(sigLink&&flourish&&!sigLink.dataset.bound){
-     sigLink.dataset.bound='1';
-     const len=flourish.getTotalLength();
-     sigLink.addEventListener('mouseenter',()=>{
-      if(reduced)return;
-      gsap.fromTo(flourish,{strokeDashoffset:len},{strokeDashoffset:0,duration:.45,ease:'power3.out',overwrite:'auto'});
-     });
-    }
-   }
-   cTl.fromTo('#contact .contact-email-row,#contact .contact-phone',{y:20,opacity:0},{y:0,opacity:1,duration:.5,stagger:.1,ease:'power3.out'},.55)
-    .fromTo('#contact .contact-social a',{y:14,opacity:0},{y:0,opacity:1,duration:.4,stagger:.07,ease:'power3.out'},.75)
-    .fromTo('#contact .contact-bar',{y:14,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},.9);
+   cTl.fromTo('#contact .contact-email-row,#contact .contact-phone',{y:20,opacity:0},{y:0,opacity:1,duration:.5,stagger:.1,ease:'power3.out'},.28)
+    .fromTo('#contact .contact-social a',{y:14,opacity:0},{y:0,opacity:1,duration:.4,stagger:.07,ease:'power3.out'},.45)
+    .fromTo('#contact .contact-bar',{y:14,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},.6);
    const giant=$('#contact .contact-giant');
    if(giant){
     gsap.fromTo(giant,{yPercent:24},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#contact',start:'top bottom',end:'bottom bottom',scrub:true}});
