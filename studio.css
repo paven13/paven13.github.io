@@ -326,31 +326,6 @@ body[data-theme="dark"] nav #linkedin path,
 body[data-theme="dark"] nav #linkedin circle { fill: #080808; }
 body[data-theme="dark"] #menu { color: #edeae6; }
 
-/* About + Education Horizontal Sheet Stage */
-.about-edu-stage {
-  position: relative;
-  overflow-x: clip;
-}
-.about-edu-stage.edu-stage-active #about {
-  position: relative;
-  z-index: 1;
-}
-.about-edu-stage.edu-stage-active #education {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  min-height: 100svh;
-  z-index: 3;
-  will-change: transform;
-}
-@media (max-width: 768px) {
-  .about-edu-stage.edu-stage-active #education {
-    min-height: 100svh;
-    padding-top: 84px;
-  }
-}
-
 /* Redesigned Let's Talk Section */
 #contact {
   background: #080808;

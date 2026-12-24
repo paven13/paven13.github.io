@@ -175,20 +175,11 @@ function openWork(i){
 }
 if(modal)modal.onclose=()=>smooth?.start();
 const sections=all('header,section');
-let eduTrigger=null;
 function position(){
  if(nav)nav.classList.toggle('scrolled',scrollY>15);
  if(page==='home'){
-  const contactEl=$('#contact');
-  let id='home';
-  if(contactEl&&contactEl.getBoundingClientRect().top<=innerHeight*.38){
-   id='contact';
-  }else if(eduTrigger&&scrollY>=eduTrigger.start+(eduTrigger.end-eduTrigger.start)*.5){
-   id='education';
-  }else{
-   const section=sections.filter(s=>s.id!=='education'&&s.getBoundingClientRect().top<=innerHeight*.38).pop();
-   id=section?.id||'home';
-  }
+  const section=sections.filter(s=>s.getBoundingClientRect().top<=innerHeight*.38).pop();
+  const id=section?.id||'home';
   all('nav a').forEach(a=>{
    const u=new URL(a.href,location.href);
    if(u.origin!==location.origin)return;
@@ -456,47 +447,24 @@ if(!reduced){
    hero.to('.role,.avail',{opacity:.05,duration:.53},.19);
   }
   if($('#about')){
-   const d=mobile?.58:1;
-   const deskTl=gsap.timeline({paused:true});
-   deskTl.fromTo('#about .book',{x:-130*d,y:18*d,rotation:-6,opacity:0},{x:0,y:0,rotation:0,opacity:1,duration:.75,ease:'power4.out'},0)
-    .fromTo('#about .paper.loose',{x:-95*d,y:-36*d,rotation:-8,opacity:0},{x:0,y:0,rotation:0,opacity:1,duration:.7,ease:'power3.out'},.12)
-    .fromTo('#about .paper:not(.loose)',{x:85*d,y:-42*d,rotation:7,opacity:0},{x:0,y:0,rotation:0,opacity:1,duration:.7,ease:'power3.out'},.24)
-    .fromTo('#about .cup',{y:-88*d,x:16*d,scale:.92,opacity:0},{y:0,x:0,scale:1,opacity:1,duration:.72,ease:'power3.out'},.36)
-    .fromTo('#about .pencil',{x:75*d,y:-30*d,rotation:14,opacity:0},{x:0,y:0,rotation:0,opacity:1,duration:.68,ease:'power3.out'},.48)
-    .fromTo('#about .calling',{y:95*d,x:18*d,rotation:8,opacity:0},{y:0,x:0,rotation:0,opacity:1,duration:.72,ease:'power4.out'},.6)
-    .fromTo('#about article small',{x:32*d,opacity:0},{x:0,opacity:1,duration:.55,ease:'power3.out'},.14)
-    .fromTo('#about article h2>div',{x:64*d,opacity:0},{x:0,opacity:1,duration:.7,stagger:.12,ease:'power4.out'},.22)
-    .fromTo('#about article p',{y:26*d,opacity:0},{y:0,opacity:1,duration:.65,stagger:.14,ease:'power3.out'},.42);
-   ScrollTrigger.create({
-    trigger:'#about',
-    start:'top 74%',
-    end:'bottom top',
-    onEnter:()=>deskTl.restart(),
-    onEnterBack:()=>deskTl.restart(),
-    onLeaveBack:()=>deskTl.pause(0)
-   });
-  }
-  const stage=$('.about-edu-stage');
-  if($('#education')&&stage){
-   stage.classList.add('edu-stage-active');
-   const eduTl=gsap.timeline({
-    scrollTrigger:{
-     trigger:stage,
-     start:'bottom bottom',
-     end:()=>'+='+Math.round(innerHeight*(mobile?.85:.95)),
-     pin:true,
-     scrub:1,
-     anticipatePin:1,
-     invalidateOnRefresh:true
-    }
-   });
-   eduTrigger=eduTl.scrollTrigger;
-   eduTl.fromTo('#education',{xPercent:-100},{xPercent:0,ease:'none',duration:1},0);
-   if(hanger){
-    eduTl.fromTo(hanger,{y:-28*amount,'--lean':'-14deg'},{y:0,'--lean':'6deg',duration:.45,ease:'power2.out'},.2)
-     .to(hanger,{'--lean':'-2.5deg',duration:.22,ease:'sine.inOut'},.65)
-     .to(hanger,{'--lean':'0deg',duration:.13,ease:'power2.out'},.87);
+   const desk=sequence('#about');
+   heading(desk,'#about');
+   for(const [selector,x,y,out] of [['.book',-116,108,-44],['.loose',-85,154,-65],['.paper:not(.loose)',92,175,-94],['.pencil',124,60,-75],['.cup',88,-58,-24]]){
+    drift(desk,selector,[[0,x,y],[.32,x*.23,y*.23],[.52,0,0],[1,-x*.19,out]]);
    }
+   desk.fromTo('.calling',{x:55,y:102,rotation:2},{x:0,y:0,rotation:-12,duration:.37},.12);
+   desk.to('.calling',{y:-48,duration:.44},.56);
+   desk.fromTo('#about article p',{opacity:.18,y:42},{opacity:1,y:0,duration:.21,stagger:.055},.14);
+  }
+  if($('#education')&&hanger){
+   const school=sequence('#education');
+   heading(school,'#education');
+   drift(school,hanger,[[0,0,-190],[.26,0,-44],[.47,0,0],[1,0,-55]]);
+   school.fromTo(hanger,{'--lean':'-13deg'},{'--lean':'6deg',duration:.25},0)
+    .to(hanger,{'--lean':'-2deg',duration:.13},.25)
+    .to(hanger,{'--lean':'0deg',duration:.13},.38)
+    .to(hanger,{'--lean':'5deg',duration:.49},.51);
+   school.fromTo('#education article p,#education em',{opacity:.1,y:28},{opacity:1,y:0,stagger:.07,duration:.19},.11);
   }
   if($('#contact')){
    const words=splitWords($('#contact h2'));
@@ -529,13 +497,7 @@ if(!reduced){
     gsap.fromTo(giant,{yPercent:24},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#contact',start:'top bottom',end:'bottom bottom',scrub:true}});
    }
   }
-  return ()=>{
-   translations.forEach(el=>el.style.removeProperty('translate'));
-   eduTrigger=null;
-   if(stage)stage.classList.remove('edu-stage-active');
-   gsap.set('#education',{clearProps:'transform'});
-   if(hanger)gsap.set(hanger,{clearProps:'transform,--lean'});
-  };
+  return ()=>translations.forEach(el=>el.style.removeProperty('translate'));
  });
 }
 
@@ -552,14 +514,10 @@ addEventListener('resize',syncEnvelope);
 let refreshTimer;
 addEventListener('orientationchange',()=>{clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{syncEnvelope();smooth?.resize();ScrollTrigger.refresh()},160)});
 
-function sectionTargetY(dest){
- if(dest===$('#education')&&eduTrigger)return eduTrigger.end;
- const offset=(dest===studio||dest===header||dest===work)?0:66;
- return Math.max(0,dest.offsetTop-offset);
-}
 function navigate(dest,choice){
  if(!dest)return;
- const y=sectionTargetY(dest);
+ const offset=(dest===studio||dest===header||dest===work)?0:66;
+ const y=Math.max(0,dest.offsetTop-offset);
  if(reduced||!smooth){scrollTo({top:y,behavior:reduced?'auto':'smooth'});if(choice!=null&&studio)openEnvelope(choice);return}
  smooth.resize();
  smooth.scrollTo(y,{duration:.92,onComplete:()=>{if(choice!=null&&studio)openEnvelope(choice)}});
@@ -580,7 +538,7 @@ function runPageEntrance(){
  if(page==='home'&&pendingNav){
   const dest=$('#'+pendingNav);
   if(dest){
-   const y=sectionTargetY(dest);
+   const y=Math.max(0,dest.offsetTop-(dest===header?0:66));
    scrollTo(0,y);
    if(smooth)smooth.scrollTo(y,{immediate:true});
   }
