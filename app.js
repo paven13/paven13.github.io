@@ -8,10 +8,25 @@ if(canvas){
  const ctx=canvas.getContext('2d');
  face.onload=()=>{
   ctx.drawImage(face,0,0);
-  const pixels=ctx.getImageData(0,0,1254,1254),d=pixels.data;
-  for(let i=0;i<d.length;i+=4){
-  const v=d[i],a=Math.min(1,Math.max(0,(245-v)/65));
-  d[i+3]=255*a;d[i]=d[i+1]=d[i+2]=Math.max(0,(v-245*(1-a))/a);
+  const w=1254,h=1254,pixels=ctx.getImageData(0,0,w,h),d=pixels.data,bg=new Uint8Array(w*h),q=new Int32Array(w*h);
+  let head=0,tail=0;
+  for(let x=0;x<w;x++){
+   for(const y of [0,h-1]){const idx=y*w+x;if(d[idx*4]>=180&&!bg[idx]){bg[idx]=1;q[tail++]=idx}}
+  }
+  for(let y=0;y<h;y++){
+   for(const x of [0,w-1]){const idx=y*w+x;if(d[idx*4]>=180&&!bg[idx]){bg[idx]=1;q[tail++]=idx}}
+  }
+  while(head<tail){
+   const idx=q[head++],x=idx%w,y=(idx/w)|0;
+   if(x>0){const n=idx-1;if(!bg[n]&&d[n*4]>=180){bg[n]=1;q[tail++]=n}}
+   if(x<w-1){const n=idx+1;if(!bg[n]&&d[n*4]>=180){bg[n]=1;q[tail++]=n}}
+   if(y>0){const n=idx-w;if(!bg[n]&&d[n*4]>=180){bg[n]=1;q[tail++]=n}}
+   if(y<h-1){const n=idx+w;if(!bg[n]&&d[n*4]>=180){bg[n]=1;q[tail++]=n}}
+  }
+  for(let idx=0;idx<w*h;idx++){
+   if(!bg[idx])continue;
+   const i=idx*4,v=d[i],a=Math.min(1,Math.max(0,(245-v)/65));
+   d[i+3]=255*a;d[i]=d[i+1]=d[i+2]=a>0?Math.max(0,(v-245*(1-a))/a):0;
   }
   ctx.putImageData(pixels,0,0);
  };
