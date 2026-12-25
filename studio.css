@@ -128,7 +128,7 @@ dialog.detail>button{background:var(--k);color:var(--s);border-radius:24px;paddi
 #about .cup i,#about .cup i:after{left:38%;top:4%;width:22%;height:68%;border-left:4px solid rgba(255,255,255,.42);filter:blur(5px);pointer-events:none;animation-duration:5s}
 #about .cup i:after{left:105%;animation-delay:-2.2s}
 #about .book,#about .loose,#about .paper:not(.loose),#about .cup{translate:0 var(--py,0px)}
-#about .pencil{translate:var(--tx,0px) calc(var(--py,0px) + var(--ty,0px))}
+#about .pencil{translate:var(--tx,0px) calc(var(--py,0px) + var(--ty,0px));rotate:calc(22deg + var(--p-lift,0deg))}
 #about .calling{--lift:0px;translate:0 calc(var(--py,0px) + var(--lift,0px));transition:translate .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1)}
 @media(hover:hover) and (pointer:fine){
  #about .pencil{transition:rotate .4s cubic-bezier(.22,1,.36,1)}

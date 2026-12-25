@@ -525,6 +525,44 @@ if(!reduced){
     });
     const pencilEl=$('#about .pencil'),deskEl=$('#about .desk');
     const trackPencil=!mobile&&innerWidth>=1025&&pencilEl&&deskEl;
+    const segments=[];
+    let cursor=0.06,totalLen=0;
+    const ends=strokeMeta.map(m=>({start:m.el.getPointAtLength(0),end:m.el.getPointAtLength(m.len)}));
+    strokeMeta.forEach(m=>{totalLen+=m.len});
+    const travelDists=[];
+    let totalTravel=0;
+    for(let i=0;i<strokeMeta.length-1;i++){
+     const d=Math.hypot(ends[i+1].start.x-ends[i].end.x,ends[i+1].start.y-ends[i].end.y);
+     const clamped=Math.max(12,Math.min(180,d));
+     travelDists.push(clamped);totalTravel+=clamped;
+    }
+    const drawBudget=0.62,travelBudget=0.24;
+    for(let i=0;i<strokeMeta.length;i++){
+     const m=strokeMeta[i];
+     const drawDur=(m.len/Math.max(1,totalLen))*drawBudget;
+     segments.push({type:'draw',start:cursor,end:cursor+drawDur,meta:m,i});
+     cursor+=drawDur;
+     if(i<strokeMeta.length-1){
+      const tDur=(travelDists[i]/Math.max(1,totalTravel))*travelBudget;
+      segments.push({type:'travel',start:cursor,end:cursor+tDur,from:ends[i].end,to:ends[i+1].start});
+      cursor+=tDur;
+     }
+    }
+    const svgToOffset=(pt,liftY=0)=>{
+     const ctm=bpSvg.getScreenCTM();
+     const dr=deskEl.getBoundingClientRect();
+     if(!ctm||!dr.width)return {x:0,y:0};
+     const sx=pt.x*ctm.a+pt.y*ctm.c+ctm.e,sy=pt.x*ctm.b+pt.y*ctm.d+ctm.f;
+     const deskPy=parseFloat(getComputedStyle(deskEl).getPropertyValue('--py'))||0;
+     const penPy=parseFloat(getComputedStyle(pencilEl).getPropertyValue('--py'))||0;
+     const restTipX=dr.left+dr.width*0.8185;
+     const restTipY=dr.top-deskPy+dr.height*0.2886+penPy;
+     return {
+      x:gsap.utils.clamp(-dr.width*0.52,dr.width*0.16,sx-restTipX),
+      y:gsap.utils.clamp(-dr.height*0.22,dr.height*0.54,sy-restTipY+liftY)
+     };
+    };
+    const state={u:0};
     const bpTl=gsap.timeline({
      defaults:{ease:'none'},
      scrollTrigger:{
@@ -536,39 +574,55 @@ if(!reduced){
       onUpdate:self=>{
        if(!trackPencil)return;
        const p=self.progress;
-       if(p<=.06||p>=.94){
-        const k=p>=.94?Math.max(0,1-(p-.94)/.06):0;
-        if(k===0){pencilEl.style.setProperty('--tx','0px');pencilEl.style.setProperty('--ty','0px')}
+       if(p<=0.001||p>=0.999){
+        pencilEl.style.setProperty('--tx','0px');
+        pencilEl.style.setProperty('--ty','0px');
+        pencilEl.style.setProperty('--p-lift','0deg');
         return;
        }
-       let active=null;
-       for(let i=0;i<strokeMeta.length;i++){
-        const off=parseFloat(gsap.getProperty(strokeMeta[i].el,'strokeDashoffset'))||0;
-        if(off>0.5&&off<strokeMeta[i].len-0.5){active={meta:strokeMeta[i],frac:1-off/strokeMeta[i].len};break}
+       if(p<0.06){
+        const k=gsap.parseEase('power2.inOut')(p/0.06);
+        const target=svgToOffset(ends[0].start,-8*Math.sin(Math.PI*k));
+        pencilEl.style.setProperty('--tx',(target.x*k).toFixed(1)+'px');
+        pencilEl.style.setProperty('--ty',(target.y*k).toFixed(1)+'px');
+        pencilEl.style.setProperty('--p-lift',(-1.5*Math.sin(Math.PI*k)).toFixed(2)+'deg');
+        return;
        }
-       if(!active)return;
-       const pt=active.meta.el.getPointAtLength(active.frac*active.meta.len);
-       const ctm=bpSvg.getScreenCTM();
-       if(!ctm)return;
-       const sx=pt.x*ctm.a+pt.y*ctm.c+ctm.e,sy=pt.x*ctm.b+pt.y*ctm.d+ctm.f;
-       const dr=deskEl.getBoundingClientRect();
-       const restTipX=dr.left+dr.width*.765,restTipY=dr.top+dr.height*.29;
-       const dx=gsap.utils.clamp(-dr.width*.48,dr.width*.14,sx-restTipX);
-       const dy=gsap.utils.clamp(-dr.height*.2,dr.height*.52,sy-restTipY);
-       const blend=p>.86?1-(p-.86)/.08:1;
-       pencilEl.style.setProperty('--tx',(dx*blend).toFixed(1)+'px');
-       pencilEl.style.setProperty('--ty',(dy*blend).toFixed(1)+'px');
+       if(p>=cursor){
+        const k=gsap.parseEase('power2.inOut')((p-cursor)/(1-cursor));
+        const origin=svgToOffset(ends[ends.length-1].end,-8*Math.sin(Math.PI*k));
+        pencilEl.style.setProperty('--tx',(origin.x*(1-k)).toFixed(1)+'px');
+        pencilEl.style.setProperty('--ty',(origin.y*(1-k)).toFixed(1)+'px');
+        pencilEl.style.setProperty('--p-lift',(-1.5*Math.sin(Math.PI*k)).toFixed(2)+'deg');
+        return;
+       }
+       const seg=segments.find(s=>p>=s.start&&p<=s.end)||segments[segments.length-1];
+       const local=(p-seg.start)/Math.max(0.0001,seg.end-seg.start);
+       if(seg.type==='draw'){
+        const pt=seg.meta.el.getPointAtLength(local*seg.meta.len);
+        const pos=svgToOffset(pt,0);
+        pencilEl.style.setProperty('--tx',pos.x.toFixed(1)+'px');
+        pencilEl.style.setProperty('--ty',pos.y.toFixed(1)+'px');
+        pencilEl.style.setProperty('--p-lift','0deg');
+       }else{
+        const k=gsap.parseEase('sine.inOut')(local);
+        const lift=Math.sin(Math.PI*k);
+        const arcX=seg.from.x+(seg.to.x-seg.from.x)*k;
+        const arcY=seg.from.y+(seg.to.y-seg.from.y)*k-10*lift;
+        const pos=svgToOffset({x:arcX,y:arcY},-7*lift);
+        pencilEl.style.setProperty('--tx',pos.x.toFixed(1)+'px');
+        pencilEl.style.setProperty('--ty',pos.y.toFixed(1)+'px');
+        pencilEl.style.setProperty('--p-lift',(-1.8*lift).toFixed(2)+'deg');
+       }
       }
      }
     });
-    const total=strokeMeta.length;
-    strokeMeta.forEach((m,i)=>{
-     const isCircle=m.el.tagName.toLowerCase()==='ellipse';
-     const at=isCircle?.84:.08+(i/Math.max(1,total-1))*.74;
-     const dur=isCircle?.1:.075;
-     bpTl.to(m.el,{strokeDashoffset:0,duration:dur,ease:'none'},at);
+    bpTl.to(state,{u:1,duration:1},0);
+    segments.forEach(seg=>{
+     if(seg.type==='draw'){
+      bpTl.to(seg.meta.el,{strokeDashoffset:0,duration:seg.end-seg.start,ease:'none'},seg.start);
+     }
     });
-    bpTl.to({},{duration:.06},.94);
    }
   }
   if($('#education')&&hanger){
