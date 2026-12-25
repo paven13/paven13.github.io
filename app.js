@@ -479,47 +479,147 @@ if(!reduced){
    aboutText.fromTo('#about article small',{y:14,opacity:0},{y:0,opacity:1,duration:.55,ease:'power3.out'},0)
     .fromTo('#about article h2>div',{y:22,opacity:0},{y:0,opacity:1,duration:.7,stagger:.1,ease:'power3.out'},.06)
     .fromTo('#about article p',{y:12,opacity:0},{y:0,opacity:1,duration:.6,stagger:.1,ease:'power3.out'},.22);
+
+   // 1. About — Evolving Blueprint
+   const bpSvg=$('#about .paper:not(.loose) svg');
+   if(bpSvg){
+    const origPath=bpSvg.querySelector('path:not(.bp-part)');
+    if(origPath&&!bpSvg.dataset.split){
+     bpSvg.dataset.split='1';
+     const dAttr=origPath.getAttribute('d')||'';
+     const cmds=dAttr.match(/[a-zA-Z][^a-zA-Z]*/g)||[];
+     const parts=[];
+     let cur='',cx=0,cy=0,sx=0,sy=0;
+     for(const cmd of cmds){
+      const t=cmd[0],nums=(cmd.slice(1).match(/-?\d*\.?\d+/g)||[]).map(Number);
+      if(t==='M'||t==='m'){
+       if(cur)parts.push(cur);
+       const nx=t==='m'?cx+nums[0]:nums[0],ny=t==='m'?cy+nums[1]:nums[1];
+       cx=sx=nx;cy=sy=ny;
+       cur=`M${cx} ${cy}`;
+       for(let i=2;i<nums.length;i+=2){
+        const lx=t==='m'?cx+nums[i]:nums[i],ly=t==='m'?cy+nums[i+1]:nums[i+1];
+        cx=lx;cy=ly;cur+=`L${cx} ${cy}`;
+       }
+      }else{
+       cur+=cmd;
+       if(t==='H')cx=nums[nums.length-1];
+       else if(t==='h')cx+=nums.reduce((a,b)=>a+b,0);
+       else if(t==='V')cy=nums[nums.length-1];
+       else if(t==='v')cy+=nums.reduce((a,b)=>a+b,0);
+       else if(t==='L'){cx=nums[nums.length-2];cy=nums[nums.length-1]}
+       else if(t==='l'){for(let i=0;i<nums.length;i+=2){cx+=nums[i];cy+=nums[i+1]}}
+       else if(t==='z'||t==='Z'){cx=sx;cy=sy}
+      }
+     }
+     if(cur)parts.push(cur);
+     const frag=document.createDocumentFragment();
+     parts.forEach(pd=>{const pEl=document.createElementNS('http://www.w3.org/2000/svg','path');pEl.classList.add('bp-part');pEl.setAttribute('d',pd);frag.append(pEl)});
+     origPath.replaceWith(frag);
+    }
+    const strokes=[...bpSvg.querySelectorAll('path.bp-part'),...bpSvg.querySelectorAll('ellipse')];
+    const strokeMeta=strokes.map(el=>{
+     const len=el.getTotalLength();
+     gsap.set(el,{strokeDasharray:len,strokeDashoffset:len});
+     return {el,len};
+    });
+    const pencilEl=$('#about .pencil'),deskEl=$('#about .desk');
+    const trackPencil=!mobile&&innerWidth>=1025&&pencilEl&&deskEl;
+    const bpTl=gsap.timeline({
+     defaults:{ease:'none'},
+     scrollTrigger:{
+      trigger:'#about .desk',
+      start:'top 82%',
+      end:'bottom 45%',
+      scrub:.55,
+      invalidateOnRefresh:true,
+      onUpdate:self=>{
+       if(!trackPencil)return;
+       const p=self.progress;
+       if(p<=.06||p>=.94){
+        const k=p>=.94?Math.max(0,1-(p-.94)/.06):0;
+        if(k===0){pencilEl.style.setProperty('--tx','0px');pencilEl.style.setProperty('--ty','0px')}
+        return;
+       }
+       let active=null;
+       for(let i=0;i<strokeMeta.length;i++){
+        const off=parseFloat(gsap.getProperty(strokeMeta[i].el,'strokeDashoffset'))||0;
+        if(off>0.5&&off<strokeMeta[i].len-0.5){active={meta:strokeMeta[i],frac:1-off/strokeMeta[i].len};break}
+       }
+       if(!active)return;
+       const pt=active.meta.el.getPointAtLength(active.frac*active.meta.len);
+       const ctm=bpSvg.getScreenCTM();
+       if(!ctm)return;
+       const sx=pt.x*ctm.a+pt.y*ctm.c+ctm.e,sy=pt.x*ctm.b+pt.y*ctm.d+ctm.f;
+       const dr=deskEl.getBoundingClientRect();
+       const restTipX=dr.left+dr.width*.765,restTipY=dr.top+dr.height*.29;
+       const dx=gsap.utils.clamp(-dr.width*.48,dr.width*.14,sx-restTipX);
+       const dy=gsap.utils.clamp(-dr.height*.2,dr.height*.52,sy-restTipY);
+       const blend=p>.86?1-(p-.86)/.08:1;
+       pencilEl.style.setProperty('--tx',(dx*blend).toFixed(1)+'px');
+       pencilEl.style.setProperty('--ty',(dy*blend).toFixed(1)+'px');
+      }
+     }
+    });
+    const total=strokeMeta.length;
+    strokeMeta.forEach((m,i)=>{
+     const isCircle=m.el.tagName.toLowerCase()==='ellipse';
+     const at=isCircle?.84:.08+(i/Math.max(1,total-1))*.74;
+     const dur=isCircle?.1:.075;
+     bpTl.to(m.el,{strokeDashoffset:0,duration:dur,ease:'none'},at);
+    });
+    bpTl.to({},{duration:.06},.94);
+   }
   }
   if($('#education')&&hanger){
-   const school=sequence('#education');
-   drift(school,hanger,[[0,0,-190],[.26,0,-44],[.47,0,0],[1,0,-55]]);
-   school.fromTo(hanger,{'--lean':'-13deg'},{'--lean':'6deg',duration:.25},0)
-    .to(hanger,{'--lean':'-2deg',duration:.13},.25)
-    .to(hanger,{'--lean':'0deg',duration:.13},.38)
-    .to(hanger,{'--lean':'5deg',duration:.49},.51);
-   const pScale=mobile?.55:1;
-   const pendulumTl=gsap.timeline({scrollTrigger:{trigger:'#education',start:'top 68%',once:true}});
-   pendulumTl.to(hanger,{'--pendulum':(2.8*pScale)+'deg',duration:.5,ease:'sine.inOut'})
-    .to(hanger,{'--pendulum':(-1.8*pScale)+'deg',duration:.55,ease:'sine.inOut'})
-    .to(hanger,{'--pendulum':(.8*pScale)+'deg',duration:.48,ease:'sine.inOut'})
-    .to(hanger,{'--pendulum':'0deg',duration:.42,ease:'sine.out'});
+   // 2. Education — Falling ID Card
+   const yStart=mobile?-68:-140,yOver=mobile?4:8,aPeak=mobile?2:4,aBack=mobile?-1.4:-2.4;
+   const fallTl=gsap.timeline({
+    scrollTrigger:{trigger:'#education',start:'top 86%',end:'top 14%',scrub:.6,invalidateOnRefresh:true}
+   });
+   fallTl.fromTo(hanger,{'--edu-y':yStart+'px','--lean':'0deg'},{'--edu-y':'0px','--lean':aPeak+'deg',duration:.7,ease:'power2.out'},0)
+    .to(hanger,{'--edu-y':yOver+'px','--lean':aBack+'deg',duration:.18,ease:'sine.inOut'},.7)
+    .to(hanger,{'--edu-y':'0px','--lean':'0deg',duration:.12,ease:'sine.out'},.88);
    const eduText=gsap.timeline({scrollTrigger:{trigger:'#education article',start:'top 78%',once:true}});
    eduText.fromTo('#education article small',{y:14,opacity:0},{y:0,opacity:1,duration:.5,ease:'power3.out'},0)
     .fromTo('#education article h2',{y:18,opacity:0},{y:0,opacity:1,duration:.7,ease:'power3.out'},.06)
     .fromTo('#education article p,#education article em',{y:14,opacity:0},{y:0,opacity:1,duration:.65,stagger:.1,ease:'power3.out'},.18);
   }
+  const crimsonLayer=$('.crimson-reveal'),eduDot=$('#education .edu-dot');
+  if($('#contact')&&crimsonLayer&&eduDot){
+   // 3. Let's Talk — Expanding Crimson Dot
+   let dotX=innerWidth*.35,dotY=innerHeight*.4,maxR=Math.hypot(innerWidth,innerHeight);
+   const measureDot=()=>{
+    const r=eduDot.getBoundingClientRect();
+    if(r.width>0&&r.height>0){
+     dotX=r.left+r.width*.5;
+     dotY=Math.max(72,Math.min(innerHeight-40,r.top+r.height*.5));
+    }
+    maxR=Math.ceil(Math.hypot(Math.max(dotX,innerWidth-dotX),Math.max(dotY,innerHeight-dotY)))+12;
+   };
+   measureDot();
+   const dotTl=gsap.timeline({
+    defaults:{ease:'none'},
+    scrollTrigger:{trigger:'#contact',start:'top 95%',end:'top 5%',scrub:true,invalidateOnRefresh:true,onRefresh:measureDot,onEnter:()=>{measureDot();dotTl.invalidate()}}
+   });
+   dotTl.set(crimsonLayer,{visibility:'visible',opacity:1,clipPath:()=>`circle(4px at ${dotX}px ${dotY}px)`},.14)
+    .to(crimsonLayer,{clipPath:()=>`circle(${maxR}px at ${dotX}px ${dotY}px)`,duration:.4},.15)
+    .to(crimsonLayer,{opacity:0,duration:.3},.65)
+    .set(crimsonLayer,{visibility:'hidden'},.96);
+  }
   if($('#contact')){
-   const words=splitWords($('#contact h2'));
-   const dot=$('#contact h2 .dot');
-   const cTl=gsap.timeline({scrollTrigger:{trigger:'#contact',start:'top 72%',once:true}});
-   cTl.fromTo(words,{yPercent:105},{yPercent:0,duration:.65,stagger:.08,ease:'power4.out'},0);
-   if(dot)cTl.fromTo(dot,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.35,ease:'power3.out'},.22);
-   cTl.fromTo('#contact .contact-email-row,#contact .contact-phone',{y:20,opacity:0},{y:0,opacity:1,duration:.5,stagger:.1,ease:'power3.out'},.28)
-    .fromTo('#contact .contact-social a',{y:14,opacity:0},{y:0,opacity:1,duration:.4,stagger:.07,ease:'power3.out'},.45)
-    .fromTo('#contact .contact-bar',{y:14,opacity:0},{y:0,opacity:1,duration:.45,ease:'power3.out'},.6);
    const giant=$('#contact .contact-giant');
    if(giant){
     gsap.fromTo(giant,{yPercent:24},{yPercent:0,ease:'none',scrollTrigger:{trigger:'#contact',start:'top bottom',end:'bottom bottom',scrub:true}});
    }
   }
-  if($('#education')&&$('#contact')){
-   const targetScale=mobile?.985:0.97;
-   gsap.fromTo('#education',{scale:1},{scale:targetScale,ease:'none',scrollTrigger:{trigger:'#contact',start:'top bottom',end:'top top',scrub:true,invalidateOnRefresh:true}});
-  }
   return ()=>{
    translations.forEach(el=>el.style.removeProperty('translate'));
    if(header)gsap.set(header,{clearProps:'transform'});
    if($('#education'))gsap.set('#education',{clearProps:'transform'});
+   if($('#about .pencil')){$('#about .pencil').style.removeProperty('--tx');$('#about .pencil').style.removeProperty('--ty')}
+   if(hanger)gsap.set(hanger,{clearProps:'--edu-y,--lean'});
+   if(crimsonLayer)gsap.set(crimsonLayer,{clearProps:'clipPath,opacity,visibility'});
   };
  });
 }
