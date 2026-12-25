@@ -523,8 +523,6 @@ if(!reduced){
      gsap.set(el,{strokeDasharray:len,strokeDashoffset:len});
      return {el,len};
     });
-    const pencilEl=$('#about .pencil'),deskEl=$('#about .desk');
-    const trackPencil=!mobile&&innerWidth>=1025&&pencilEl&&deskEl;
     const segments=[];
     let cursor=0.06,totalLen=0;
     const ends=strokeMeta.map(m=>({start:m.el.getPointAtLength(0),end:m.el.getPointAtLength(m.len)}));
@@ -540,29 +538,14 @@ if(!reduced){
     for(let i=0;i<strokeMeta.length;i++){
      const m=strokeMeta[i];
      const drawDur=(m.len/Math.max(1,totalLen))*drawBudget;
-     segments.push({type:'draw',start:cursor,end:cursor+drawDur,meta:m,i});
+     segments.push({type:'draw',start:cursor,end:cursor+drawDur,meta:m});
      cursor+=drawDur;
      if(i<strokeMeta.length-1){
       const tDur=(travelDists[i]/Math.max(1,totalTravel))*travelBudget;
-      segments.push({type:'travel',start:cursor,end:cursor+tDur,from:ends[i].end,to:ends[i+1].start});
+      segments.push({type:'travel',start:cursor,end:cursor+tDur});
       cursor+=tDur;
      }
     }
-    const svgToOffset=(pt,liftY=0)=>{
-     const ctm=bpSvg.getScreenCTM();
-     const dr=deskEl.getBoundingClientRect();
-     if(!ctm||!dr.width)return {x:0,y:0};
-     const sx=pt.x*ctm.a+pt.y*ctm.c+ctm.e,sy=pt.x*ctm.b+pt.y*ctm.d+ctm.f;
-     const deskPy=parseFloat(getComputedStyle(deskEl).getPropertyValue('--py'))||0;
-     const penPy=parseFloat(getComputedStyle(pencilEl).getPropertyValue('--py'))||0;
-     const restTipX=dr.left+dr.width*0.8185;
-     const restTipY=dr.top-deskPy+dr.height*0.2886+penPy;
-     return {
-      x:gsap.utils.clamp(-dr.width*0.52,dr.width*0.16,sx-restTipX),
-      y:gsap.utils.clamp(-dr.height*0.22,dr.height*0.54,sy-restTipY+liftY)
-     };
-    };
-    const state={u:0};
     const bpTl=gsap.timeline({
      defaults:{ease:'none'},
      scrollTrigger:{
@@ -570,59 +553,15 @@ if(!reduced){
       start:'top 82%',
       end:'bottom 45%',
       scrub:.55,
-      invalidateOnRefresh:true,
-      onUpdate:self=>{
-       if(!trackPencil)return;
-       const p=self.progress;
-       if(p<=0.001||p>=0.999){
-        pencilEl.style.setProperty('--tx','0px');
-        pencilEl.style.setProperty('--ty','0px');
-        pencilEl.style.setProperty('--p-lift','0deg');
-        return;
-       }
-       if(p<0.06){
-        const k=gsap.parseEase('power2.inOut')(p/0.06);
-        const target=svgToOffset(ends[0].start,-8*Math.sin(Math.PI*k));
-        pencilEl.style.setProperty('--tx',(target.x*k).toFixed(1)+'px');
-        pencilEl.style.setProperty('--ty',(target.y*k).toFixed(1)+'px');
-        pencilEl.style.setProperty('--p-lift',(-1.5*Math.sin(Math.PI*k)).toFixed(2)+'deg');
-        return;
-       }
-       if(p>=cursor){
-        const k=gsap.parseEase('power2.inOut')((p-cursor)/(1-cursor));
-        const origin=svgToOffset(ends[ends.length-1].end,-8*Math.sin(Math.PI*k));
-        pencilEl.style.setProperty('--tx',(origin.x*(1-k)).toFixed(1)+'px');
-        pencilEl.style.setProperty('--ty',(origin.y*(1-k)).toFixed(1)+'px');
-        pencilEl.style.setProperty('--p-lift',(-1.5*Math.sin(Math.PI*k)).toFixed(2)+'deg');
-        return;
-       }
-       const seg=segments.find(s=>p>=s.start&&p<=s.end)||segments[segments.length-1];
-       const local=(p-seg.start)/Math.max(0.0001,seg.end-seg.start);
-       if(seg.type==='draw'){
-        const pt=seg.meta.el.getPointAtLength(local*seg.meta.len);
-        const pos=svgToOffset(pt,0);
-        pencilEl.style.setProperty('--tx',pos.x.toFixed(1)+'px');
-        pencilEl.style.setProperty('--ty',pos.y.toFixed(1)+'px');
-        pencilEl.style.setProperty('--p-lift','0deg');
-       }else{
-        const k=gsap.parseEase('sine.inOut')(local);
-        const lift=Math.sin(Math.PI*k);
-        const arcX=seg.from.x+(seg.to.x-seg.from.x)*k;
-        const arcY=seg.from.y+(seg.to.y-seg.from.y)*k-10*lift;
-        const pos=svgToOffset({x:arcX,y:arcY},-7*lift);
-        pencilEl.style.setProperty('--tx',pos.x.toFixed(1)+'px');
-        pencilEl.style.setProperty('--ty',pos.y.toFixed(1)+'px');
-        pencilEl.style.setProperty('--p-lift',(-1.8*lift).toFixed(2)+'deg');
-       }
-      }
+      invalidateOnRefresh:true
      }
     });
-    bpTl.to(state,{u:1,duration:1},0);
     segments.forEach(seg=>{
      if(seg.type==='draw'){
       bpTl.to(seg.meta.el,{strokeDashoffset:0,duration:seg.end-seg.start,ease:'none'},seg.start);
      }
     });
+    bpTl.to({},{duration:Math.max(0.01,1-cursor)},cursor);
    }
   }
   if($('#education')&&hanger){
@@ -671,7 +610,6 @@ if(!reduced){
    translations.forEach(el=>el.style.removeProperty('translate'));
    if(header)gsap.set(header,{clearProps:'transform'});
    if($('#education'))gsap.set('#education',{clearProps:'transform'});
-   if($('#about .pencil')){$('#about .pencil').style.removeProperty('--tx');$('#about .pencil').style.removeProperty('--ty')}
    if(hanger)gsap.set(hanger,{clearProps:'--edu-y,--lean'});
    if(crimsonLayer)gsap.set(crimsonLayer,{clearProps:'clipPath,opacity,visibility'});
   };
